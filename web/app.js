@@ -67,7 +67,7 @@ const e1rm = l => Math.max(...l.sets.map(s => (+s.w || 0) * (1 + (+s.r || 0) / 3
 // ---------- rendering ----------
 function mini(k, reps) {
   const w = window.W[k]; if (!w) return "";
-  return `<button class="mini" data-w="${k}" data-r="${esc(reps || "")}"><img src="${B}${w[2]}" alt="${esc(w[0])}" loading="lazy"><span class="mn">${esc(w[0])}</span><span class="mr">${esc(reps || w[1])}</span></button>`;
+  return `<button class="mini" data-w="${k}" data-r="${esc(reps || "")}"><img src="${B}${w[2]}" alt="${esc(w[0])}"><span class="mn">${esc(w[0])}</span><span class="mr">${esc(reps || w[1])}</span></button>`;
 }
 const strip = (title, blk, cls) => blk ? `<div class="strip ${cls}"><p class="st">${title} <span>${esc(blk.sub)}</span></p><div class="minis">${blk.items.map(([k, r]) => mini(k, r)).join("")}</div></div>` : "";
 function card(d, x, i) {
@@ -90,10 +90,13 @@ function dayHTML(d) {
   if (!d.ex.length && !edit) return h + `<p class="mut">No exercises yet. Tap <b>Edit exercises</b>, then <b>+ Add exercise</b>.</p>`;
   h += strip("Warm-up", d.warm, "warm");
   h += `<p class="label">Main workout</p><p class="hint">Do the warm-up sets shown on a card before its first working set. Tap <b>Log sets</b> when you finish an exercise.</p><div class="grid">`;
-  let leg = false;
-  d.ex.forEach((x, i) => { if (d.legWarm && !leg && x.region === "legs") { h += strip("Leg warm-up", d.legWarm, "warm"); leg = true; } h += card(d, x, i); });
-  if (edit) h += `<button class="add" data-act="add" data-d="${d.id}">+ Add exercise to ${esc(d.title.split(/ — |: /)[0])}</button>`;
-  return h + "</div>" + strip("Cool-down", d.cool, "cool");
+  // the leg warm-up gets its own section between the upper-body and leg exercises, never mixed into the exercise grid
+  const add = edit ? `<button class="add" data-act="add" data-d="${d.id}">+ Add exercise to ${esc(d.title.split(/ — |: /)[0])}</button>` : "";
+  const cards = d.ex.map((x, i) => card(d, x, i));
+  const split = d.legWarm ? d.ex.findIndex(x => x.region === "legs") : -1;
+  if (split < 0) h += cards.join("") + add + "</div>";
+  else h += cards.slice(0, split).join("") + "</div>" + strip("Leg warm-up", d.legWarm, "warm") + `<p class="label">Legs</p><div class="grid">` + cards.slice(split).join("") + add + "</div>";
+  return h + strip("Cool-down", d.cool, "cool");
 }
 // ---------- screens ----------
 const VIEWS = { home: "", splits: "Choose a split", days: "Choose a day", day: "Workout", progress: "Progress", history: "History", rules: "Training rules", guide: "Warm-ups and stretches" };
