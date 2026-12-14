@@ -208,11 +208,21 @@ function renderHistory() {
 }
 
 // ---------- progress over a chosen period ----------
-const PERIODS = [["week", "Last week", 7], ["month", "Last month", 30], ["3m", "3 months", 91], ["6m", "6 months", 182], ["year", "Last year", 365], ["all", "All time", 0]];
+const PERIODS = [["week", "Last week", 7], ["month", "Last month", 30], ["3m", "3 months", 91], ["6m", "6 months", 182], ["year", "Last year", 365], ["all", "All time", 0], ["custom", "Custom", -1]];
 let period = localStorage.getItem("liftledger.period") || "month";
 const isoDaysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const addDays = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); const t = new Date(y, m - 1, d + n); return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()); };
+const daysBetween = (a, b) => { const f = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((f(b) - f(a)) / 864e5); };
+function getRange() {
+  let r = {}; try { r = JSON.parse(localStorage.getItem("liftledger.range")) || {}; } catch (e) {}
+  const ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+  let from = ok(r.from) ? r.from : isoDaysAgo(30), to = ok(r.to) ? r.to : today();
+  if (from > to) [from, to] = [to, from];
+  return { from, to };
+}
 const bestReps = l => Math.max(...l.sets.map(x => +x.r || 0));
-function progressFor(ls, start, prevStart) {
+function progressFor(ls, start, prevStart, end) {
+  if (end) ls = ls.filter(l => l.date <= end);
   // ls is newest first. Compare the latest session with where you stood when the period began:
   // the last session on or before the start date, else the first session inside the period.
   const latest = ls[0];
@@ -232,17 +242,32 @@ const r1 = n => Math.round(n * 10) / 10;
 function renderProgress() {
   const p = PERIODS.find(x => x[0] === period) || PERIODS[1];
   $("#pgPeriod").innerHTML = PERIODS.map(([k, label]) => `<button class="chip${k === p[0] ? " on" : ""}" data-period="${k}" aria-pressed="${k === p[0]}">${label}</button>`).join("");
-  const start = p[2] ? isoDaysAgo(p[2]) : null, prevStart = p[2] ? isoDaysAgo(p[2] * 2) : null;
+  const row = $("#pgPeriod"), on = row.querySelector(".on");
+  if (on) { const a = row.getBoundingClientRect(), b = on.getBoundingClientRect(); if (b.right > a.right || b.left < a.left) row.scrollLeft += b.left - a.left - 8; }
+  const custom = p[0] === "custom", rg = getRange();
+  $("#pgRange").hidden = !custom;
+  if (custom) { $("#pgFrom").value = rg.from; $("#pgTo").value = rg.to; $("#pgFrom").max = $("#pgTo").max = today(); }
+  let start = null, prevStart = null, end = null;
+  if (custom) { start = rg.from; end = rg.to; prevStart = addDays(rg.from, -Math.max(daysBetween(rg.from, rg.to), 7)); }
+  else if (p[2]) { start = isoDaysAgo(p[2]); prevStart = isoDaysAgo(p[2] * 2); }
+  const spanText = custom ? `${fmtDate(rg.from)} to ${fmtDate(rg.to)}` : p[0] === "all" ? "all time" : p[1].toLowerCase();
   const names = [...new Set(liveLogs().map(l => l.name))];
-  const rows = names.map(n => ({ n, r: progressFor(logsFor(n), start, prevStart) })).filter(x => x.r).sort((x, y) => y.r.pct - x.r.pct);
+  const rows = names.map(n => ({ n, r: progressFor(logsFor(n), start, prevStart, end) })).filter(x => x.r).sort((x, y) => y.r.pct - x.r.pct);
   if (!liveLogs().length) { $("#pgSum").textContent = "Nothing logged yet. Progress shows up once you have logged an exercise on two different days."; $("#pgList").innerHTML = ""; return; }
-  if (!rows.length) { $("#pgSum").textContent = `No exercise has two sessions to compare in this period yet. Try a longer period.`; $("#pgList").innerHTML = ""; return; }
+  if (!rows.length) { $("#pgSum").textContent = `No exercise has two sessions to compare in this period yet. ${custom ? "Try a wider date range." : "Try a longer period."}`; $("#pgList").innerHTML = ""; return; }
   const up = rows.filter(x => x.r.pct >= 1).length, down = rows.filter(x => x.r.pct <= -1).length, flat = rows.length - up - down;
   const avg = rows.reduce((t, x) => t + x.r.pct, 0) / rows.length;
-  $("#pgSum").innerHTML = `<span class="pgbig ${verdict(avg)[0]}">${avg >= 0 ? "+" : ""}${r1(avg)}%</span><span>average change in estimated strength over ${p[0] === "all" ? "all time" : p[1].toLowerCase()}, across ${rows.length} ${rows.length === 1 ? "exercise" : "exercises"}: ${up} progressing, ${flat} holding, ${down} dropping.</span>`;
+  $("#pgSum").innerHTML = `<span class="pgbig ${verdict(avg)[0]}">${avg >= 0 ? "+" : ""}${r1(avg)}%</span><span>average change in estimated strength ${custom ? "from " : "over "}${spanText}, across ${rows.length} ${rows.length === 1 ? "exercise" : "exercises"}: ${up} progressing, ${flat} holding, ${down} dropping.</span>`;
   $("#pgList").innerHTML = rows.map(({ n, r }) => { const [cls, word] = verdict(r.pct); return `<button class="prow" data-hname="${esc(n)}"><span class="pn2">${esc(n)}</span><span class="pd ${cls}"><b>${r.diff >= 0 ? "+" : ""}${r.weighted ? toDisp(r.diff) + " " + unit() : r1(r.diff) + " reps"}</b> ${r.pct >= 0 ? "+" : ""}${r1(r.pct)}%, ${word}</span><span class="hs">${fmtDate(r.base.date)}: ${esc(topText(r.base))}. ${fmtDate(r.latest.date)}: ${esc(topText(r.latest))}.</span></button>`; }).join("");
 }
 $("#pgPeriod").onclick = ev => { const b = ev.target.closest("[data-period]"); if (!b) return; period = b.dataset.period; localStorage.setItem("liftledger.period", period); renderProgress(); };
+$("#pgRange").onchange = () => {
+  let from = $("#pgFrom").value, to = $("#pgTo").value;
+  if (!from || !to) return;
+  if (from > to) [from, to] = [to, from];
+  localStorage.setItem("liftledger.range", JSON.stringify({ from, to }));
+  renderProgress();
+};
 $("#pgList").onclick = ev => { const r = ev.target.closest("[data-hname]"); if (r) openHist(r.dataset.hname); };
 
 // ---------- modal ----------
