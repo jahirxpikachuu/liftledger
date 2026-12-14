@@ -95,7 +95,7 @@ function dayHTML(d) {
   const cards = d.ex.map((x, i) => card(d, x, i));
   const split = d.legWarm ? d.ex.findIndex(x => x.region === "legs") : -1;
   if (split < 0) h += cards.join("") + add + "</div>";
-  else h += cards.slice(0, split).join("") + "</div>" + strip("Leg warm-up", d.legWarm, "warm") + `<p class="label">Legs</p><div class="grid">` + cards.slice(split).join("") + add + "</div>";
+  else h += cards.slice(0, split).join("") + "</div>" + strip("Leg warm-up", d.legWarm, "warm") + `<p class="label">After the leg warm-up</p><div class="grid">` + cards.slice(split).join("") + add + "</div>";
   return h + strip("Cool-down", d.cool, "cool");
 }
 // ---------- screens ----------
