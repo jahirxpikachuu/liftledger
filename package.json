@@ -1,7 +1,7 @@
 {
   "name": "liftledger",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "A gym log with starter plans, set logging, a rest timer and progress tracking.",
   "license": "MIT",
   "scripts": {
