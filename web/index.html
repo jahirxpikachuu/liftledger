@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Liftledger</title>
+<meta name="description" content="Liftledger: a gym log with starter plans, set logging, a rest timer and progress tracking. Everything stays on your device.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Onest:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liftledger">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABqUlEQVR42u3ZwQ2AIBREQSqxEEu0abkbDhoDWWB+XgNs5kY5zktqVkwgOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgEh+CQ4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHI/u1zfj0DO+Dg6vg8Pr4IADDjjggAMOOOCAAw444DAfHOaDw3xeNxLH1zngSFsDDjjggAMOOOCAAw444IADDjjggAMOOOCAAw5zwAEHHHDAsQoO9+fgcHA4OBwcDg444IADDjjggAMOOOCAAw443G44fLxlrgEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABhznggAMOOODIxtF7vrVxJASH18HhdXDAAQcccMABBxxwwAEHHHCYDw7zwWE+r0vGobTgEByCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHAIDsEhOASH4BAcgkNwCA4JDsEhOASH4BAcgkNwCA7BITgkOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwKKQKUFYHk+v6IHMAAAAASUVORK5CYII=">
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Terrazzo (deal 1/3, seed phone-first-gym-log-one-8274·a2e9a319·2026-12-14·r0) · redesign: full
+ * nav: sticky day tabs as joined square cells · signature: the exercise plate (white GIF well, spec row in mono) with the rest clock · states: empty, loading, error, full · terrazzo: off-white by day, black after dark
+ * axes: light/geometric-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the long reference sections stay prose; set on rules and one table style so they read as the spec sheet's back pages */
+@import url("./tokens.css?v=1797261564");
+@import url("./base.css?v=1797261564");
+
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body { padding: max(var(--space-md), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) calc(var(--space-2xl) + env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left)); max-width: 1240px; margin: 0 auto; }
+body.noscroll { overflow-y: hidden; }
+.navdays { display: contents; }
+.noimg { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: var(--space-sm); text-align: center; font-size: var(--text-sm); color: var(--color-well-ink); background: var(--color-well); }
+.tpl { display: grid; gap: var(--space-xs); margin: var(--space-sm) 0; }
+.tp { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); text-align: left; padding: var(--space-sm) var(--space-md); }
+.tp .pn { font-size: var(--text-md); }
+
+/* header */
+h1 { font-size: var(--text-display); max-width: 24ch; margin: var(--space-xs) 0 var(--space-xs); }
+.meta { color: var(--color-muted); font-size: var(--text-sm); margin: 0 0 var(--space-md); max-width: 70ch; }
+h2 { font-size: var(--text-display); max-width: 28ch; margin: var(--space-2xl) 0 var(--space-md); padding-top: var(--space-md); border-top: var(--rule-bar) solid var(--color-ink); }
+h3 { font-size: var(--text-lg); margin: var(--space-lg) 0 var(--space-xs); }
+
+/* nav: joined square cells */
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; overflow-x: auto; scrollbar-width: none; background: var(--color-paper); padding: var(--space-xs) 0; margin: 0 0 var(--space-sm); }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); font-size: var(--text-sm); font-weight: 500; text-decoration: none; color: var(--color-ink); background: var(--color-plate); border: var(--rule-bar) solid var(--color-edge); margin-left: calc(-1 * var(--rule-bar)); transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.nav a:first-child { margin-left: 0; }
+.nav a:hover { background: var(--color-accent-soft); }
+.nav a:active { background: var(--color-control); color: var(--color-control-ink); }
+.nav a:focus-visible { outline-offset: -4px; }
+
+/* toolbar */
+.sync { font-size: var(--text-sm); color: var(--color-muted); margin: 0 0 var(--space-xs); }
+.sync.warn { color: var(--color-accent); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; margin: 0 0 var(--space-xs); }
+.toolbar label { display: flex; gap: var(--space-xs); align-items: center; font-size: var(--text-sm); font-weight: 500; }
+.toolbar input[type=date] { width: auto; }
+.editbar { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; padding: var(--space-sm) var(--space-md); margin: var(--space-xs) 0; background: var(--color-accent-soft); border-top: var(--rule-bar) solid var(--color-accent); font-size: var(--text-sm); }
+
+/* controls: square, ink primary, outlined secondary */
+button, .filebtn { min-height: 44px; padding: var(--space-xs) var(--space-md); border-radius: 0; border: 0; box-shadow: inset 0 0 0 var(--rule-bar) var(--color-edge); background: transparent; color: var(--color-ink); font-weight: 500; font-size: var(--text-md); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+button:hover, .filebtn:hover { background: var(--color-accent-soft); }
+button:active, .filebtn:active { transform: translateY(1px); }
+button:disabled, button[aria-disabled=true] { background: var(--color-paper-2); color: var(--color-muted); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule); cursor: not-allowed; transform: none; }
+button.pri { background: var(--color-control); color: var(--color-control-ink); box-shadow: none; }
+button.pri:hover { background: var(--color-ink-2); }
+button.danger { color: var(--color-error); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-error); }
+button.ghost { background: transparent; box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule); }
+#editBtn.on { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: none; }
+button:focus-visible, .filebtn:focus-within, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.filebtn { position: relative; display: inline-flex; align-items: center; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+input, select, textarea { width: 100%; font-size: var(--text-md); padding: var(--space-sm); border-radius: 0; border: var(--rule-hair) solid var(--color-edge); background: var(--color-plate); color: var(--color-ink); }
+input:hover, select:hover { border-color: var(--color-accent); }
+input:disabled { background: var(--color-paper-2); color: var(--color-muted); border-color: var(--color-rule); cursor: not-allowed; }
+input::placeholder { color: var(--color-muted); }
+
+/* callout: the shoulder rules on a band */
+.callout { background: var(--color-paper-2); border-top: var(--rule-bar) solid var(--color-accent); padding: var(--space-sm) var(--space-md); margin: var(--space-sm) 0; }
+.callout ul { margin: 0; }
+
+/* day sections */
+.label { font-size: var(--text-md); font-weight: 500; margin: var(--space-lg) 0 var(--space-2xs); }
+.hint { font-size: var(--text-sm); color: var(--color-muted); margin: 0 0 var(--space-md); max-width: 65ch; }
+.rest { padding: var(--space-md); background: var(--color-paper-2); font-size: var(--text-md); max-width: 65ch; }
+
+/* warm-up and cool-down drawers: on rules, minis are the plates */
+.strip { border-top: var(--rule-hair) solid var(--color-rule); padding: var(--space-sm) 0 var(--space-xs); margin: var(--space-sm) 0; }
+.st { font-weight: 500; font-size: var(--text-lg); margin: 0 0 var(--space-sm); }
+.st span { display: block; font-weight: 400; color: var(--color-muted); font-size: var(--text-sm); }
+.minis { display: flex; flex-wrap: wrap; gap: var(--space-md); padding: 0 var(--space-sm) var(--space-sm) 0; }
+.mini { width: 136px; flex: none; display: flex; flex-direction: column; text-decoration: none; color: var(--color-ink); background: var(--color-plate); border: var(--rule-bar) solid var(--color-edge); box-shadow: 6px 6px 0 var(--color-paper-3); transition: box-shadow var(--dur-micro) var(--ease-out); }
+.mini:hover { box-shadow: 6px 6px 0 var(--color-ink); }
+.mini img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: var(--color-well); border-bottom: var(--rule-bar) solid var(--color-edge); }
+.mn { font-size: var(--text-sm); font-weight: 500; line-height: 1.3; padding: var(--space-xs) var(--space-xs) 0; }
+.mr { font-size: var(--text-sm); color: var(--color-muted); padding: 0 var(--space-xs) var(--space-xs); font-variant-numeric: tabular-nums; }
+
+/* the exercise plate */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-xl) var(--space-lg); padding: 0 var(--space-md) var(--space-md) 0; }
+.grid > .strip { grid-column: 1 / -1; margin: 0; }
+.card { display: flex; flex-direction: column; color: var(--color-ink); background: var(--color-plate); border: var(--rule-bar) solid var(--color-edge); box-shadow: var(--shadow-card); }
+.card > a { display: block; background: var(--color-well); border-bottom: var(--rule-bar) solid var(--color-edge); }
+.card > a > img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }
+.card > :not(a) { margin-inline: var(--space-md); }
+.n { font-weight: 500; font-size: var(--text-xl); line-height: 1.2; margin-top: var(--space-md); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.sw { font-size: var(--text-sm); color: var(--color-muted); margin: var(--space-2xs) 0 var(--space-sm); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--rule-bar) solid var(--color-edge); border-bottom: var(--rule-hair) solid var(--color-rule); margin-block: var(--space-xs) 0; }
+.stats span { padding: var(--space-xs) var(--space-2xs) var(--space-xs) 0; font-size: var(--text-xs); color: var(--color-muted); }
+.stats span + span { border-left: var(--rule-hair) solid var(--color-rule); padding-left: var(--space-xs); }
+.stats b { display: block; font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-md); color: var(--color-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws, .m, .note { font-size: var(--text-sm); margin: 0; padding: var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.ws b, .m b { font-weight: 500; }
+.note { color: var(--color-ink-2); }
+.rr { display: flex; gap: var(--space-sm); align-items: center; font-size: var(--text-sm); padding: var(--space-xs) 0; text-decoration: none; color: var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.rr:hover span { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.card .rr img { width: 64px; height: 64px; flex: none; object-fit: contain; background: var(--color-well); border: var(--rule-hair) solid var(--color-edge); }
+.rr b { font-weight: 500; }
+.logbox { margin-top: auto; padding: var(--space-sm) 0 var(--space-md); }
+.last { font-size: var(--text-sm); margin: 0 0 var(--space-sm); font-variant-numeric: tabular-nums; }
+.last b { font-weight: 500; }
+.btns { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.btns button { flex: 1 1 auto; }
+.edit { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-sm) 0 var(--space-md); border-top: var(--rule-hair) dashed var(--color-rule); }
+.edit button { flex: 1 1 auto; font-size: var(--text-sm); }
+.add { grid-column: 1 / -1; min-height: 64px; box-shadow: inset 0 0 0 var(--rule-bar) var(--color-edge); background: transparent; border: var(--rule-bar) dashed var(--color-edge); }
+
+/* reference sections: tables and lists */
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin: var(--space-xs) 0; border-top: var(--rule-bar) solid var(--color-edge); }
+th { text-align: left; padding: var(--space-xs) var(--space-xs); font-weight: 500; color: var(--color-muted); border-bottom: var(--rule-hair) solid var(--color-edge); }
+td { padding: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: top; }
+ul { padding-left: var(--space-lg); max-width: 75ch; }
+li { margin: var(--space-2xs) 0; font-size: var(--text-md); }
+li b { font-weight: 500; }
+a { color: var(--color-ink); text-decoration-color: var(--color-rule); }
+a:hover { text-decoration-color: var(--color-accent); }
+.r { font-size: var(--text-sm); margin: 0 0 var(--space-2xs); font-variant-numeric: tabular-nums; }
+.c { font-size: var(--text-sm); color: var(--color-muted); margin: 0 0 var(--space-md); }
+.src { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-2xl); }
+.src a { color: var(--color-muted); }
+
+/* history */
+.hist-tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-xs) 0 var(--space-md); }
+.hist-tools input[type=search] { flex: 1 1 220px; width: auto; }
+.hday { margin: 0 0 var(--space-lg); border-top: var(--rule-bar) solid var(--color-edge); }
+.hd { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-sm); margin: 0; padding: var(--space-xs) 0; }
+.hrow { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); width: 100%; text-align: left; box-shadow: none; background: transparent; border-top: var(--rule-hair) solid var(--color-rule); padding: var(--space-sm) 0; }
+.hrow:hover { background: var(--color-accent-soft); }
+.hrow.static { cursor: default; }
+.hrow.static:hover { background: transparent; }
+.hn { font-weight: 500; font-size: var(--text-md); }
+.hs { font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.mut { color: var(--color-muted); font-size: var(--text-sm); }
+.small { font-size: var(--text-xs); }
+.err { color: var(--color-error); font-size: var(--text-sm); min-height: 1lh; margin: var(--space-xs) 0; }
+
+/* sheet */
+#modal { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--color-scrim); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { position: relative; width: min(680px, 100%); max-height: calc(100dvh - 96px - env(safe-area-inset-top)); overflow: auto; overscroll-behavior: contain; background: var(--color-plate); color: var(--color-ink); border-top: var(--rule-bar) solid var(--color-edge); padding: var(--space-lg) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom)); }
+@media (min-width: 700px) { #modal { align-items: center; } .sheet { border: var(--rule-bar) solid var(--color-edge); box-shadow: var(--shadow-card); } }
+.sheet h3 { font-family: var(--font-body); font-weight: 500; font-size: var(--text-xl); letter-spacing: 0; margin: 0 48px var(--space-xs) 0; }
+.x { position: absolute; top: var(--space-xs); right: var(--space-xs); width: 44px; padding: 0; font-size: var(--text-xl); line-height: 1; box-shadow: none; background: transparent; }
+.fl { display: block; font-size: var(--text-sm); font-weight: 500; margin: var(--space-sm) 0; }
+.fl input, .fl select, .fl textarea { margin-top: var(--space-2xs); font-weight: 400; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-sm); }
+.rowhead, .row { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 96px; gap: var(--space-xs); align-items: center; }
+.rowhead { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-sm); }
+.row { padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.row input { font-family: var(--font-outlier); font-size: var(--text-lg); text-align: center; padding: var(--space-xs); }
+.sn { font-weight: 500; font-size: var(--text-sm); }
+.setdone { padding: 0 var(--space-xs); font-size: var(--text-sm); }
+.row.done .setdone { background: var(--color-control); color: var(--color-control-ink); box-shadow: none; }
+.steps { font-size: var(--text-sm); padding-left: var(--space-lg); }
+.chips { display: flex; overflow-x: auto; scrollbar-width: none; padding: var(--space-xs) 0; }
+.chip { flex: none; min-height: 40px; font-size: var(--text-sm); margin-left: calc(-1 * var(--rule-bar)); }
+.chip:first-child { margin-left: 0; }
+.chip.on { background: var(--color-control); color: var(--color-control-ink); }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--space-md) var(--space-sm); margin: var(--space-xs) 0; }
+.pi { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2xs); padding: 0; text-align: left; box-shadow: none; background: transparent; }
+.pi:hover { background: transparent; }
+.pi:hover .pn { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.pi img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: var(--color-well); border: var(--rule-bar) solid var(--color-edge); }
+.pn { font-weight: 500; font-size: var(--text-sm); line-height: 1.3; }
+.pm { font-size: var(--text-xs); color: var(--color-muted); font-weight: 400; }
+
+/* chart */
+.chart svg { width: 100%; height: auto; margin: var(--space-xs) 0; }
+.chart text { font-family: var(--font-outlier); font-size: 11px; fill: var(--color-muted); }
+.chart .gl { stroke: var(--color-rule); }
+.chart polyline.l1 { stroke: var(--color-ink); stroke-width: 2.5; }
+.chart circle.l1 { fill: var(--color-ink); }
+.chart polyline.l2 { stroke: var(--color-accent); stroke-width: 2; stroke-dasharray: 4 4; }
+.chart circle.l2 { fill: var(--color-accent); }
+.legend { font-size: var(--text-xs); color: var(--color-muted); display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+.legend span { display: inline-block; width: 16px; height: 3px; margin-left: var(--space-xs); }
+.k1 { background: var(--color-ink); } .k2 { background: var(--color-accent); }
+
+/* the rest clock */
+.timer { position: fixed; z-index: var(--z-toast); top: 0; left: 0; right: 0; padding: max(var(--space-xs), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) var(--space-xs) max(var(--space-md), env(safe-area-inset-left)); background: var(--color-control); color: var(--color-control-ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); align-items: center; }
+.timer.over { background: var(--color-accent); color: var(--color-accent-ink); }
+#tLeft { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-3xl); line-height: 1; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+#tLabel { font-size: var(--text-sm); line-height: 1.3; overflow-wrap: break-word; }
+.tbtns { display: flex; }
+.tbtns button { min-width: 48px; padding: 0 var(--space-xs); background: transparent; color: inherit; box-shadow: inset 0 0 0 var(--rule-hair) currentColor; margin-left: calc(-1 * var(--rule-hair)); font-family: var(--font-outlier); font-size: var(--text-sm); }
+.tbtns button:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
+.tbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--color-accent); transform-origin: left; transition: transform 250ms linear; }
+.timer.over .tbar { background: var(--color-accent-ink); }
+
+
+/* progress */
+.pgsum { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); align-items: baseline; margin: var(--space-sm) 0; font-size: var(--text-sm); max-width: 60ch; }
+.pgbig { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3xs) var(--space-sm); width: 100%; text-align: left; box-shadow: none; background: transparent; border-top: var(--rule-hair) solid var(--color-rule); padding: var(--space-sm) 0; }
+.prow:hover { background: var(--color-accent-soft); }
+.prow .hs { grid-column: 1 / -1; }
+.pn2 { font-weight: 500; }
+.pd { font-size: var(--text-sm); text-align: right; font-variant-numeric: tabular-nums; }
+.pd b { font-family: var(--font-outlier); font-weight: 500; }
+.up { color: var(--color-success); } .down { color: var(--color-error); } .flat { color: var(--color-muted); }
+#pgList { border-bottom: var(--rule-bar) solid var(--color-edge); }
+@media (max-width: 640px) {
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-2xl); margin-top: var(--space-xl); }
+  .nav { margin-inline: calc(-1 * var(--space-md)); padding-inline: var(--space-md); }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .minis { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(-1 * var(--space-md)); padding-right: var(--space-md); scrollbar-width: none; }
+  .mini { width: 72vw; scroll-snap-align: start; }
+  .mn { font-size: var(--text-md); }
+  .rr { flex-direction: column; align-items: stretch; }
+  .card .rr img { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .rowhead, .row { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 84px; }
+  table { font-size: var(--text-xs); }
+}
+@media print { .nav, .toolbar, .timer, .logbox, .edit { display: none; } .card, .strip { break-inside: avoid; box-shadow: none; } }
+</style></head><body>
+<h1>Liftledger</h1>
+<p class="meta">Your plan, your sets, your progress. Everything stays on this device.</p>
+<nav class="nav"><span class="navdays" id="navDays"></span><a href="#progress">Progress</a><a href="#history">History</a><a href="#exec">Training rules</a><a href="#shref">Warm-up guide</a></nav>
+<p class="sync" id="syncStatus" role="status"></p>
+<div class="toolbar"><button id="editBtn">Edit plan</button><button id="settingsBtn">Settings</button></div>
+<div class="editbar" id="editBar" hidden><span>Editing: replace, reorder, remove or add exercises. Changes save automatically.</span><button id="resetPlan">Switch to a different plan</button></div>
+
+<div id="days"></div>
+<h2 id="progress">Progress</h2>
+<p class="mut">Pick a period. Each exercise compares your latest session with where you were when the period started, using estimated strength (weight and reps together).</p>
+<div class="chips" id="pgPeriod" role="group" aria-label="Progress period"></div>
+<p class="pgsum" id="pgSum" role="status"></p>
+<div id="pgList"></div>
+<h2 id="history">History</h2>
+<p class="mut" id="hcount"></p>
+<div class="hist-tools"><input type="search" id="hq" placeholder="Filter by exercise, e.g. hack squat" aria-label="Filter history by exercise"><button id="backupBtn">Download backup</button><label class="filebtn">Restore backup<input type="file" id="restoreIn" accept="application/json,.json"></label></div>
+<div id="hlist"></div><button id="hmore" class="ghost" hidden>Show older sessions</button>
+<h2 id="exec">Training rules</h2><ul>
+<li><b>Progression (double progression):</b> add reps each week until your first working set reaches the top of the rep range with clean form. Then add weight next session: 2 to 2.5 kg (5 lb) on upper body, 2.5 to 5 kg (5 to 10 lb) on lower body.</li>
+<li><b>RIR (reps in reserve):</b> how many more reps you could have done. 0 means you couldn’t do another, 2 means two more were possible.</li>
+<li><b>Deload every 6 to 8 weeks, or when needed:</b> if your lifts drop two sessions in a row or your joints ache, halve the sets, use 80 to 85% of the weight and stop 3 to 4 reps short.</li>
+<li><b>Short on time or sleep:</b> do one hard working set per exercise and leave. If you miss a day, shift the rotation forward; never combine two days.</li>
+<li><b>Warm-up order:</b> 3 to 5 min easy cardio, then mobility drills (moving, no long holds), then warm-up sets for the first exercise of each muscle.</li>
+<li><b>Stretching:</b> keep every stretch under 60 seconds and never stretch to pain. Long holds before lifting can sap strength; short ones after lifting are fine.</li>
+<li><b>Pain:</b> sharp pain or pain above 3/10 during a set means stop, shorten the range, drop the weight or use the swap. See a doctor or physical therapist if it keeps coming back.</li>
+</ul>
+<h2 id="shref">Warm-up and cool-down guide</h2>
+<p class="meta">Full detail for every warm-up, rehab and stretch exercise. Tap any small picture in a day to jump here.</p>
+<h3>General warm-up (every session)</h3><div class="grid"><div class="card" id="sh-bike"><a href="https://fitnessprogramer.com/exercise/bike/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Bike.gif" alt="Easy bike or rower" loading="lazy"></a><p class="n">Easy bike or rower</p><p class="r">3 to 5 min · easy</p><p class="m"><b>Works:</b> Whole body: raises heart rate and muscle temperature</p><p class="c">Easy enough to talk (about 3/10 effort). Rowing also warms the back and grip.</p></div><div class="card" id="sh-cat"><a href="https://fitnessprogramer.com/exercise/cat-cow-pose/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/cat-cow.gif" alt="Cat-cow" loading="lazy"></a><p class="n">Cat-cow</p><p class="r">1 × 8 slow</p><p class="m"><b>Works:</b> Spine and lower back mobility</p><p class="c">On all fours, slowly round then arch your back.</p></div><div class="card" id="sh-tsp"><a href="https://fitnessprogramer.com/exercise/kneeling-t-spine-rotation/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2022/08/Kneeling-T-spine-Rotation.gif" alt="T-spine rotation" loading="lazy"></a><p class="n">T-spine rotation</p><p class="r">6 each side</p><p class="m"><b>Works:</b> Upper back rotation</p><p class="c">Hand behind head, turn the elbow up toward the ceiling. Move from the upper back.</p></div><div class="card" id="sh-wrist"><a href="https://fitnessprogramer.com/exercise/wrist-rotations/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2025/07/wrist-rotations.gif" alt="Wrist rotations" loading="lazy"></a><p class="n">Wrist rotations</p><p class="r">10 each direction</p><p class="m"><b>Works:</b> Wrists and forearms</p><p class="c">Slow full circles. Gets wrists and elbows ready for curls and pushdowns.</p></div></div>
+<h3>Shoulder warm-up (upper-body days)</h3><div class="grid"><div class="card" id="sh-pend"><a href="https://fitnessprogramer.com/exercise/shoulder-pendulum/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/02/pendulum.gif" alt="Pendulum swings" loading="lazy"></a><p class="n">Pendulum swings</p><p class="r">30 sec each direction</p><p class="m"><b>Muscles:</b> Shoulder joint mobility, rotator cuff relaxed</p><p class="c">Lean on a bench, let the arm hang loose, sway your body so it circles.</p></div><div class="card" id="sh-wall"><a href="https://fitnessprogramer.com/exercise/wall-slides/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/wall-slide.gif" alt="Wall slides" loading="lazy"></a><p class="n">Wall slides</p><p class="r">1 × 10</p><p class="m"><b>Muscles:</b> Serratus anterior, lower trapezius, rotator cuff</p><p class="c">Slide up only as far as feels comfortable.</p></div><div class="card" id="sh-bpa"><a href="https://fitnessprogramer.com/exercise/band-pull-apart/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Band-pull-apart.gif" alt="Band pull-aparts" loading="lazy"></a><p class="n">Band pull-aparts</p><p class="r">2 × 15</p><p class="m"><b>Muscles:</b> Rear deltoids, rhomboids, middle trapezius</p><p class="c">Arms straight, squeeze shoulder blades together.</p></div><div class="card" id="sh-ber"><a href="https://fitnessprogramer.com/exercise/banded-shoulder-external-rotation/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/06/Banded-Shoulder-External-Rotation.gif" alt="Band external rotation" loading="lazy"></a><p class="n">Band external rotation</p><p class="r">2 × 15</p><p class="m"><b>Muscles:</b> Infraspinatus, teres minor, rear deltoid</p><p class="c">Elbow glued to your side, bent 90°. Rotate outward slowly.</p></div></div>
+<h3>Leg warm-up (leg days)</h3><div class="grid"><div class="card" id="sh-lsf"><a href="https://fitnessprogramer.com/exercise/leg-swings-front-to-back/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2025/07/Leg-Swings-Front-to-Back.gif" alt="Leg swings, front to back" loading="lazy"></a><p class="n">Leg swings, front to back</p><p class="r">10 each leg</p><p class="m"><b>Works:</b> Hip flexors, hamstrings, glutes</p><p class="c">Hold a rack for balance. Swing a little higher each rep.</p></div><div class="card" id="sh-lsl"><a href="https://fitnessprogramer.com/exercise/lateral-leg-swings/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/06/Lateral-Leg-Swings.gif" alt="Leg swings, side to side" loading="lazy"></a><p class="n">Leg swings, side to side</p><p class="r">10 each leg</p><p class="m"><b>Works:</b> Inner and outer hips</p><p class="c">Swing across your body and back out.</p></div><div class="card" id="sh-bws"><a href="https://fitnessprogramer.com/exercise/bodyweight-squat/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/05/bodyweight-squat-full-version.gif" alt="Bodyweight squat" loading="lazy"></a><p class="n">Bodyweight squat</p><p class="r">1 × 10</p><p class="m"><b>Works:</b> Quads, glutes, knees, ankles</p><p class="c">Slow, as deep as comfortable. Knees follow your toes.</p></div><div class="card" id="sh-ank"><a href="https://fitnessprogramer.com/exercise/standing-dorsiflexion/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2022/02/Standing-Dorsiflexion.gif" alt="Ankle rocks" loading="lazy"></a><p class="n">Ankle rocks</p><p class="r">10 each side</p><p class="m"><b>Works:</b> Ankles, calves</p><p class="c">Push the knee forward over the toes, heel stays down. Helps squat depth.</p></div><div class="card" id="sh-gb"><a href="https://fitnessprogramer.com/exercise/glute-bridge/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/Glute-Bridge-.gif" alt="Glute bridge" loading="lazy"></a><p class="n">Glute bridge</p><p class="r">1 × 12</p><p class="m"><b>Works:</b> Glutes, hamstrings</p><p class="c">Squeeze your glutes at the top for 1 second.</p></div><div class="card" id="sh-hinge"><a href="https://fitnessprogramer.com/exercise/good-morning/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Good-Morning.gif" alt="Hip hinge, no weight" loading="lazy"></a><p class="n">Hip hinge, no weight</p><p class="r">1 × 10</p><p class="m"><b>Works:</b> Hamstrings, glutes, lower back</p><p class="c">Animation shows a bar: do it with hands on hips and no weight. Push hips back, back flat.</p></div></div>
+<h3>Shoulder rehab during rest (Days 2 and 5)</h3><div class="grid"><div class="card" id="sh-bir"><a href="https://fitnessprogramer.com/exercise/cable-internal-shoulder-rotation/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/04/Cable-Internal-Shoulder-Rotation.gif" alt="Band internal rotation" loading="lazy"></a><p class="n">Band internal rotation</p><p class="r">2 × 15</p><p class="m"><b>Muscles:</b> Subscapularis, pec major, teres major</p><p class="c">Anchor on the other side, pull in toward your belly.</p></div><div class="card" id="sh-pup"><a href="https://fitnessprogramer.com/exercise/push-up-plus/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Push-Up-Plus.gif" alt="Push-up plus" loading="lazy"></a><p class="n">Push-up plus</p><p class="r">2 × 10</p><p class="m"><b>Muscles:</b> Serratus anterior</p><p class="c">Elbows stay straight, push the floor away at the top. Do it on knees if needed.</p></div><div class="card" id="sh-yr"><a href="https://fitnessprogramer.com/exercise/incline-dumbbell-y-raise/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/10/Incline-Dumbbell-Y-Raise.gif" alt="Incline Y raise" loading="lazy"></a><p class="n">Incline Y raise</p><p class="r">2 × 8 · 0 to 2 kg</p><p class="m"><b>Muscles:</b> Lower trapezius, rear deltoid, rotator cuff</p><p class="c">Chest on an incline bench, thumbs up. Stop below the height where it clicks.</p></div></div>
+<h3>Cool-down (every session)</h3><div class="grid"><div class="card" id="sh-walk"><a href="https://fitnessprogramer.com/exercise/bike/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Bike.gif" alt="Easy walk or bike" loading="lazy"></a><p class="n">Easy walk or bike</p><p class="r">2 to 3 min</p><p class="m"><b>Works:</b> Lets heart rate come down</p><p class="c">Optional. Skip it if you are short on time.</p></div><div class="card" id="sh-lat"><a href="https://fitnessprogramer.com/exercise/unilateral-lat-stretch-on-the-wall/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2026/01/Unilateral-Lat-Stretch-on-the-Wall.gif" alt="Lat stretch on the wall" loading="lazy"></a><p class="n">Lat stretch on the wall</p><p class="r">30 sec each side</p><p class="m"><b>Works:</b> Stretches lats</p><p class="c">Hand on the wall, sink your hips back.</p></div><div class="card" id="sh-door"><a href="https://fitnessprogramer.com/exercise/doorway-pec-and-shoulder-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/01/Doorway-chest-and-sshoulder-stretch.gif" alt="Doorway chest stretch" loading="lazy"></a><p class="n">Doorway chest stretch</p><p class="r">2 × 30 sec</p><p class="m"><b>Muscles:</b> Stretches pectorals, front deltoid</p><p class="c">Elbow below shoulder height, step through slowly.</p></div><div class="card" id="sh-xb"><a href="https://fitnessprogramer.com/exercise/across-chest-shoulder-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/04/Across-Chest-Shoulder-Stretch.gif" alt="Cross-body stretch" loading="lazy"></a><p class="n">Cross-body stretch</p><p class="r">2 × 30 sec</p><p class="m"><b>Muscles:</b> Stretches rear deltoid, posterior capsule</p><p class="c">Gentle pull, no pain.</p></div><div class="card" id="sh-quad"><a href="https://fitnessprogramer.com/exercise/standing-quadriceps-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/08/Standing-Quadriceps-Stretch.gif" alt="Standing quad stretch" loading="lazy"></a><p class="n">Standing quad stretch</p><p class="r">30 sec each leg</p><p class="m"><b>Works:</b> Stretches quads</p><p class="c">Knees together, squeeze the glute of the stretching leg.</p></div><div class="card" id="sh-ham"><a href="https://fitnessprogramer.com/exercise/standing-hamstring-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/05/Standing-Hamstring-Stretch.gif" alt="Standing hamstring stretch" loading="lazy"></a><p class="n">Standing hamstring stretch</p><p class="r">30 sec each leg</p><p class="m"><b>Works:</b> Stretches hamstrings</p><p class="c">Heel forward, hinge at the hips with a flat back.</p></div><div class="card" id="sh-hf"><a href="https://fitnessprogramer.com/exercise/kneeling-hip-flexor-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/08/Kneeling-Hip-Flexor-Stretch.gif" alt="Kneeling hip flexor stretch" loading="lazy"></a><p class="n">Kneeling hip flexor stretch</p><p class="r">30 sec each side</p><p class="m"><b>Works:</b> Stretches hip flexors</p><p class="c">Tuck your hips under, squeeze the back glute, shift forward slightly.</p></div><div class="card" id="sh-calf"><a href="https://fitnessprogramer.com/exercise/standing-wall-calf-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2022/02/Standing-Wall-Calf-Stretch.gif" alt="Wall calf stretch" loading="lazy"></a><p class="n">Wall calf stretch</p><p class="r">30 sec each leg</p><p class="m"><b>Works:</b> Stretches calves</p><p class="c">Back heel stays on the floor, back knee straight.</p></div><div class="card" id="sh-wfs"><a href="https://fitnessprogramer.com/exercise/wrist-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/03/Wrist-Stretch.gif" alt="Wrist flexor stretch" loading="lazy"></a><p class="n">Wrist flexor stretch</p><p class="r">30 sec each arm</p><p class="m"><b>Works:</b> Stretches forearm flexors</p><p class="c">Arm straight, palm up, gently pull the fingers back.</p></div><div class="card" id="sh-wes"><a href="https://fitnessprogramer.com/exercise/reverse-wrist-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/03/reverse-Wrist-Stretch.gif" alt="Wrist extensor stretch" loading="lazy"></a><p class="n">Wrist extensor stretch</p><p class="r">30 sec each arm</p><p class="m"><b>Works:</b> Stretches forearm extensors</p><p class="c">Arm straight, gently pull the back of the hand down.</p></div></div>
+<p class="src">Exercise animations by <a href="https://fitnessprogramer.com" target="_blank" rel="noopener">Fitness Programer</a>, loaded from their site (needs internet). Tap any large image for the full exercise page. Liftledger is free and open source under the MIT license.</p><div id="modal" hidden></div>
+<div class="timer" id="timer" role="timer" aria-live="off" hidden><span id="tLeft">0:00</span><span id="tLabel">Rest</span><span class="tbtns"><button data-t="minus" aria-label="15 seconds less">−15</button><button data-t="plus" aria-label="15 seconds more">+15</button><button data-t="skip">Skip</button></span><span class="tbar" id="tBar"></span></div>
+<script src="data.js?v=1797261564"></script><script src="app.js?v=1797261564"></script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "liftledger",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A gym log with starter plans, set logging, a rest timer and progress tracking.",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "privacy": "node scripts/privacy-check.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
