@@ -14,13 +14,44 @@
  * nav: sticky day tabs as joined square cells · signature: the exercise plate (white GIF well, spec row in mono) with the rest clock · states: empty, loading, error, full · terrazzo: off-white by day, black after dark
  * axes: light/geometric-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the long reference sections stay prose; set on rules and one table style so they read as the spec sheet's back pages */
-@import url("./tokens.css?v=1797261564");
-@import url("./base.css?v=1797261564");
+@import url("./tokens.css?v=1797262764");
+@import url("./base.css?v=1797262764");
 
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
 body { padding: max(var(--space-md), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) calc(var(--space-2xl) + env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left)); max-width: 1240px; margin: 0 auto; }
 body.noscroll { overflow-y: hidden; }
-.navdays { display: contents; }
+.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); align-items: center; background: var(--color-paper); padding: var(--space-xs) 0; margin: 0 0 var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.top .back { grid-column: 1; }
+.top .crumb { grid-column: 2; margin: 0; font-weight: 500; font-size: var(--text-sm); color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.top #settingsBtn { grid-column: 3; }
+.view > h2:first-child { margin-top: var(--space-sm); padding-top: 0; border-top: 0; }
+.view > h1:first-child { margin-top: var(--space-lg); }
+.big { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-2xs); width: 100%; min-height: 88px; padding: var(--space-md) var(--space-lg); font-size: var(--text-xl); font-weight: 500; text-align: left; text-decoration: none; margin: var(--space-md) 0 var(--space-xs); background: var(--color-control); color: var(--color-control-ink); }
+a.big:hover { background: var(--color-ink-2); }
+a.big:active { transform: translateY(1px); }
+.big span { font-size: var(--text-sm); font-weight: 400; opacity: 0.8; }
+.lastw { color: var(--color-muted); font-size: var(--text-sm); margin: 0 0 var(--space-lg); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin: 0 0 var(--space-lg); }
+.tile { display: flex; flex-direction: column; gap: var(--space-2xs); min-height: 112px; padding: var(--space-md); text-decoration: none; color: var(--color-ink); background: var(--color-plate); box-shadow: inset 0 0 0 var(--rule-bar) var(--color-edge); }
+.tile:hover { background: var(--color-accent-soft); }
+.tile:active { transform: translateY(1px); }
+.choices { display: grid; gap: var(--space-sm); margin: 0 0 var(--space-md); }
+.choice { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); width: 100%; text-align: left; padding: var(--space-md); min-height: 72px; background: var(--color-plate); }
+.choice.static { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule); }
+.choice.new { background: transparent; }
+.cn { font-size: var(--text-lg); font-weight: 500; line-height: 1.25; }
+.csub { display: block; font-size: var(--text-md); font-weight: 400; }
+.cs { font-size: var(--text-sm); color: var(--color-muted); font-weight: 400; }
+.tag { font-style: normal; font-size: var(--text-xs); font-weight: 500; padding: var(--space-3xs) var(--space-xs); background: var(--color-accent); color: var(--color-accent-ink); vertical-align: middle; }
+.dayrow { display: grid; gap: var(--space-xs); }
+.dayrow.isrest .choice { background: var(--color-paper-2); }
+.dtools { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.daystools { margin-top: var(--space-md); }
+button.mini { padding: 0; text-align: left; align-items: stretch; min-height: 0; font: inherit; }
+.wbig { display: block; background: var(--color-well); border: var(--rule-bar) solid var(--color-edge); margin: var(--space-sm) 0; }
+.wbig img { width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; }
+#finishBtn { margin-top: var(--space-xl); max-width: 720px; }
+#v-home, #v-splits, #v-days, #v-rules { max-width: 720px; margin-inline: auto; }
 .noimg { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: var(--space-sm); text-align: center; font-size: var(--text-sm); color: var(--color-well-ink); background: var(--color-well); }
 .tpl { display: grid; gap: var(--space-xs); margin: var(--space-sm) 0; }
 .tp { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); text-align: left; padding: var(--space-sm) var(--space-md); }
@@ -32,14 +63,6 @@ h1 { font-size: var(--text-display); max-width: 24ch; margin: var(--space-xs) 0 
 h2 { font-size: var(--text-display); max-width: 28ch; margin: var(--space-2xl) 0 var(--space-md); padding-top: var(--space-md); border-top: var(--rule-bar) solid var(--color-ink); }
 h3 { font-size: var(--text-lg); margin: var(--space-lg) 0 var(--space-xs); }
 
-/* nav: joined square cells */
-.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; overflow-x: auto; scrollbar-width: none; background: var(--color-paper); padding: var(--space-xs) 0; margin: 0 0 var(--space-sm); }
-.nav::-webkit-scrollbar { display: none; }
-.nav a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); font-size: var(--text-sm); font-weight: 500; text-decoration: none; color: var(--color-ink); background: var(--color-plate); border: var(--rule-bar) solid var(--color-edge); margin-left: calc(-1 * var(--rule-bar)); transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-.nav a:first-child { margin-left: 0; }
-.nav a:hover { background: var(--color-accent-soft); }
-.nav a:active { background: var(--color-control); color: var(--color-control-ink); }
-.nav a:focus-visible { outline-offset: -4px; }
 
 /* toolbar */
 .sync { font-size: var(--text-sm); color: var(--color-muted); margin: 0 0 var(--space-xs); }
@@ -212,7 +235,6 @@ a:hover { text-decoration-color: var(--color-accent); }
 @media (max-width: 640px) {
   h1 { font-size: var(--text-2xl); }
   h2 { font-size: var(--text-2xl); margin-top: var(--space-xl); }
-  .nav { margin-inline: calc(-1 * var(--space-md)); padding-inline: var(--space-md); }
   .grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .minis { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(-1 * var(--space-md)); padding-right: var(--space-md); scrollbar-width: none; }
   .mini { width: 72vw; scroll-snap-align: start; }
@@ -222,26 +244,54 @@ a:hover { text-decoration-color: var(--color-accent); }
   .rowhead, .row { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 84px; }
   table { font-size: var(--text-xs); }
 }
-@media print { .nav, .toolbar, .timer, .logbox, .edit { display: none; } .card, .strip { break-inside: avoid; box-shadow: none; } }
+@media print { .top, .toolbar, .timer, .logbox, .edit { display: none; } .card, .strip { break-inside: avoid; box-shadow: none; } }
 </style></head><body>
+<header class="top"><button class="back" id="backBtn" hidden>‹ Back</button><p class="crumb" id="crumb" aria-live="polite"></p><button id="settingsBtn">Settings</button></header>
+<main>
+<section class="view" id="v-home">
 <h1>Liftledger</h1>
 <p class="meta">Your plan, your sets, your progress. Everything stays on this device.</p>
-<nav class="nav"><span class="navdays" id="navDays"></span><a href="#progress">Progress</a><a href="#history">History</a><a href="#exec">Training rules</a><a href="#shref">Warm-up guide</a></nav>
+<a class="big" id="startBtn" href="#/splits">Start workout</a>
+<p class="lastw" id="lastW"></p>
+<div class="tiles">
+<a class="tile" href="#/progress"><span class="cn">Progress</span><span class="cs">Are you getting stronger? Pick any period.</span></a>
+<a class="tile" href="#/history"><span class="cn">History</span><span class="cs" id="tHist">Every session by date</span></a>
+<a class="tile" href="#/guide"><span class="cn">Warm-ups and stretches</span><span class="cs">How to do each one</span></a>
+<a class="tile" href="#/rules"><span class="cn">Training rules</span><span class="cs">How to progress, rest and deload</span></a>
+</div>
 <p class="sync" id="syncStatus" role="status"></p>
-<div class="toolbar"><button id="editBtn">Edit plan</button><button id="settingsBtn">Settings</button></div>
-<div class="editbar" id="editBar" hidden><span>Editing: replace, reorder, remove or add exercises. Changes save automatically.</span><button id="resetPlan">Switch to a different plan</button></div>
-
+</section>
+<section class="view" id="v-splits" hidden>
+<h2>Which split are you doing?</h2>
+<div id="splitList"></div>
+</section>
+<section class="view" id="v-days" hidden>
+<h2 id="daysTitle"></h2>
+<p class="mut">Which day are you on?</p>
+<div class="choices" id="dayList"></div>
+<div class="btns daystools" id="daysTools"></div>
+</section>
+<section class="view" id="v-day" hidden>
+<div class="toolbar"><button id="editBtn">Edit exercises</button></div>
+<div class="editbar" id="editBar" hidden><span>Editing: replace, reorder, remove or add exercises. Changes save automatically.</span></div>
 <div id="days"></div>
-<h2 id="progress">Progress</h2>
+<button class="pri big" id="finishBtn">Finish workout</button>
+</section>
+<section class="view" id="v-progress" hidden>
+<h2>Progress</h2>
 <p class="mut">Pick a period. Each exercise compares your latest session with where you were when the period started, using estimated strength (weight and reps together).</p>
 <div class="chips" id="pgPeriod" role="group" aria-label="Progress period"></div>
 <p class="pgsum" id="pgSum" role="status"></p>
 <div id="pgList"></div>
-<h2 id="history">History</h2>
+</section>
+<section class="view" id="v-history" hidden>
+<h2>History</h2>
 <p class="mut" id="hcount"></p>
 <div class="hist-tools"><input type="search" id="hq" placeholder="Filter by exercise, e.g. hack squat" aria-label="Filter history by exercise"><button id="backupBtn">Download backup</button><label class="filebtn">Restore backup<input type="file" id="restoreIn" accept="application/json,.json"></label></div>
 <div id="hlist"></div><button id="hmore" class="ghost" hidden>Show older sessions</button>
-<h2 id="exec">Training rules</h2><ul>
+</section>
+<section class="view" id="v-rules" hidden>
+<h2>Training rules</h2><ul>
 <li><b>Progression (double progression):</b> add reps each week until your first working set reaches the top of the rep range with clean form. Then add weight next session: 2 to 2.5 kg (5 lb) on upper body, 2.5 to 5 kg (5 to 10 lb) on lower body.</li>
 <li><b>RIR (reps in reserve):</b> how many more reps you could have done. 0 means you couldn’t do another, 2 means two more were possible.</li>
 <li><b>Deload every 6 to 8 weeks, or when needed:</b> if your lifts drop two sessions in a row or your joints ache, halve the sets, use 80 to 85% of the weight and stop 3 to 4 reps short.</li>
@@ -250,14 +300,17 @@ a:hover { text-decoration-color: var(--color-accent); }
 <li><b>Stretching:</b> keep every stretch under 60 seconds and never stretch to pain. Long holds before lifting can sap strength; short ones after lifting are fine.</li>
 <li><b>Pain:</b> sharp pain or pain above 3/10 during a set means stop, shorten the range, drop the weight or use the swap. See a doctor or physical therapist if it keeps coming back.</li>
 </ul>
-<h2 id="shref">Warm-up and cool-down guide</h2>
-<p class="meta">Full detail for every warm-up, rehab and stretch exercise. Tap any small picture in a day to jump here.</p>
+</section>
+<section class="view" id="v-guide" hidden>
+<h2>Warm-ups and stretches</h2>
+<p class="meta">How to do every warm-up and stretch in the plans. In a workout, tap any small picture to see it.</p>
 <h3>General warm-up (every session)</h3><div class="grid"><div class="card" id="sh-bike"><a href="https://fitnessprogramer.com/exercise/bike/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Bike.gif" alt="Easy bike or rower" loading="lazy"></a><p class="n">Easy bike or rower</p><p class="r">3 to 5 min · easy</p><p class="m"><b>Works:</b> Whole body: raises heart rate and muscle temperature</p><p class="c">Easy enough to talk (about 3/10 effort). Rowing also warms the back and grip.</p></div><div class="card" id="sh-cat"><a href="https://fitnessprogramer.com/exercise/cat-cow-pose/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/cat-cow.gif" alt="Cat-cow" loading="lazy"></a><p class="n">Cat-cow</p><p class="r">1 × 8 slow</p><p class="m"><b>Works:</b> Spine and lower back mobility</p><p class="c">On all fours, slowly round then arch your back.</p></div><div class="card" id="sh-tsp"><a href="https://fitnessprogramer.com/exercise/kneeling-t-spine-rotation/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2022/08/Kneeling-T-spine-Rotation.gif" alt="T-spine rotation" loading="lazy"></a><p class="n">T-spine rotation</p><p class="r">6 each side</p><p class="m"><b>Works:</b> Upper back rotation</p><p class="c">Hand behind head, turn the elbow up toward the ceiling. Move from the upper back.</p></div><div class="card" id="sh-wrist"><a href="https://fitnessprogramer.com/exercise/wrist-rotations/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2025/07/wrist-rotations.gif" alt="Wrist rotations" loading="lazy"></a><p class="n">Wrist rotations</p><p class="r">10 each direction</p><p class="m"><b>Works:</b> Wrists and forearms</p><p class="c">Slow full circles. Gets wrists and elbows ready for curls and pushdowns.</p></div></div>
 <h3>Shoulder warm-up (upper-body days)</h3><div class="grid"><div class="card" id="sh-pend"><a href="https://fitnessprogramer.com/exercise/shoulder-pendulum/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/02/pendulum.gif" alt="Pendulum swings" loading="lazy"></a><p class="n">Pendulum swings</p><p class="r">30 sec each direction</p><p class="m"><b>Muscles:</b> Shoulder joint mobility, rotator cuff relaxed</p><p class="c">Lean on a bench, let the arm hang loose, sway your body so it circles.</p></div><div class="card" id="sh-wall"><a href="https://fitnessprogramer.com/exercise/wall-slides/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/wall-slide.gif" alt="Wall slides" loading="lazy"></a><p class="n">Wall slides</p><p class="r">1 × 10</p><p class="m"><b>Muscles:</b> Serratus anterior, lower trapezius, rotator cuff</p><p class="c">Slide up only as far as feels comfortable.</p></div><div class="card" id="sh-bpa"><a href="https://fitnessprogramer.com/exercise/band-pull-apart/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Band-pull-apart.gif" alt="Band pull-aparts" loading="lazy"></a><p class="n">Band pull-aparts</p><p class="r">2 × 15</p><p class="m"><b>Muscles:</b> Rear deltoids, rhomboids, middle trapezius</p><p class="c">Arms straight, squeeze shoulder blades together.</p></div><div class="card" id="sh-ber"><a href="https://fitnessprogramer.com/exercise/banded-shoulder-external-rotation/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/06/Banded-Shoulder-External-Rotation.gif" alt="Band external rotation" loading="lazy"></a><p class="n">Band external rotation</p><p class="r">2 × 15</p><p class="m"><b>Muscles:</b> Infraspinatus, teres minor, rear deltoid</p><p class="c">Elbow glued to your side, bent 90°. Rotate outward slowly.</p></div></div>
 <h3>Leg warm-up (leg days)</h3><div class="grid"><div class="card" id="sh-lsf"><a href="https://fitnessprogramer.com/exercise/leg-swings-front-to-back/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2025/07/Leg-Swings-Front-to-Back.gif" alt="Leg swings, front to back" loading="lazy"></a><p class="n">Leg swings, front to back</p><p class="r">10 each leg</p><p class="m"><b>Works:</b> Hip flexors, hamstrings, glutes</p><p class="c">Hold a rack for balance. Swing a little higher each rep.</p></div><div class="card" id="sh-lsl"><a href="https://fitnessprogramer.com/exercise/lateral-leg-swings/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/06/Lateral-Leg-Swings.gif" alt="Leg swings, side to side" loading="lazy"></a><p class="n">Leg swings, side to side</p><p class="r">10 each leg</p><p class="m"><b>Works:</b> Inner and outer hips</p><p class="c">Swing across your body and back out.</p></div><div class="card" id="sh-bws"><a href="https://fitnessprogramer.com/exercise/bodyweight-squat/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/05/bodyweight-squat-full-version.gif" alt="Bodyweight squat" loading="lazy"></a><p class="n">Bodyweight squat</p><p class="r">1 × 10</p><p class="m"><b>Works:</b> Quads, glutes, knees, ankles</p><p class="c">Slow, as deep as comfortable. Knees follow your toes.</p></div><div class="card" id="sh-ank"><a href="https://fitnessprogramer.com/exercise/standing-dorsiflexion/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2022/02/Standing-Dorsiflexion.gif" alt="Ankle rocks" loading="lazy"></a><p class="n">Ankle rocks</p><p class="r">10 each side</p><p class="m"><b>Works:</b> Ankles, calves</p><p class="c">Push the knee forward over the toes, heel stays down. Helps squat depth.</p></div><div class="card" id="sh-gb"><a href="https://fitnessprogramer.com/exercise/glute-bridge/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/Glute-Bridge-.gif" alt="Glute bridge" loading="lazy"></a><p class="n">Glute bridge</p><p class="r">1 × 12</p><p class="m"><b>Works:</b> Glutes, hamstrings</p><p class="c">Squeeze your glutes at the top for 1 second.</p></div><div class="card" id="sh-hinge"><a href="https://fitnessprogramer.com/exercise/good-morning/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Good-Morning.gif" alt="Hip hinge, no weight" loading="lazy"></a><p class="n">Hip hinge, no weight</p><p class="r">1 × 10</p><p class="m"><b>Works:</b> Hamstrings, glutes, lower back</p><p class="c">Animation shows a bar: do it with hands on hips and no weight. Push hips back, back flat.</p></div></div>
-<h3>Shoulder rehab during rest (Days 2 and 5)</h3><div class="grid"><div class="card" id="sh-bir"><a href="https://fitnessprogramer.com/exercise/cable-internal-shoulder-rotation/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/04/Cable-Internal-Shoulder-Rotation.gif" alt="Band internal rotation" loading="lazy"></a><p class="n">Band internal rotation</p><p class="r">2 × 15</p><p class="m"><b>Muscles:</b> Subscapularis, pec major, teres major</p><p class="c">Anchor on the other side, pull in toward your belly.</p></div><div class="card" id="sh-pup"><a href="https://fitnessprogramer.com/exercise/push-up-plus/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Push-Up-Plus.gif" alt="Push-up plus" loading="lazy"></a><p class="n">Push-up plus</p><p class="r">2 × 10</p><p class="m"><b>Muscles:</b> Serratus anterior</p><p class="c">Elbows stay straight, push the floor away at the top. Do it on knees if needed.</p></div><div class="card" id="sh-yr"><a href="https://fitnessprogramer.com/exercise/incline-dumbbell-y-raise/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/10/Incline-Dumbbell-Y-Raise.gif" alt="Incline Y raise" loading="lazy"></a><p class="n">Incline Y raise</p><p class="r">2 × 8 · 0 to 2 kg</p><p class="m"><b>Muscles:</b> Lower trapezius, rear deltoid, rotator cuff</p><p class="c">Chest on an incline bench, thumbs up. Stop below the height where it clicks.</p></div></div>
 <h3>Cool-down (every session)</h3><div class="grid"><div class="card" id="sh-walk"><a href="https://fitnessprogramer.com/exercise/bike/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/06/Bike.gif" alt="Easy walk or bike" loading="lazy"></a><p class="n">Easy walk or bike</p><p class="r">2 to 3 min</p><p class="m"><b>Works:</b> Lets heart rate come down</p><p class="c">Optional. Skip it if you are short on time.</p></div><div class="card" id="sh-lat"><a href="https://fitnessprogramer.com/exercise/unilateral-lat-stretch-on-the-wall/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2026/01/Unilateral-Lat-Stretch-on-the-Wall.gif" alt="Lat stretch on the wall" loading="lazy"></a><p class="n">Lat stretch on the wall</p><p class="r">30 sec each side</p><p class="m"><b>Works:</b> Stretches lats</p><p class="c">Hand on the wall, sink your hips back.</p></div><div class="card" id="sh-door"><a href="https://fitnessprogramer.com/exercise/doorway-pec-and-shoulder-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/01/Doorway-chest-and-sshoulder-stretch.gif" alt="Doorway chest stretch" loading="lazy"></a><p class="n">Doorway chest stretch</p><p class="r">2 × 30 sec</p><p class="m"><b>Muscles:</b> Stretches pectorals, front deltoid</p><p class="c">Elbow below shoulder height, step through slowly.</p></div><div class="card" id="sh-xb"><a href="https://fitnessprogramer.com/exercise/across-chest-shoulder-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/04/Across-Chest-Shoulder-Stretch.gif" alt="Cross-body stretch" loading="lazy"></a><p class="n">Cross-body stretch</p><p class="r">2 × 30 sec</p><p class="m"><b>Muscles:</b> Stretches rear deltoid, posterior capsule</p><p class="c">Gentle pull, no pain.</p></div><div class="card" id="sh-quad"><a href="https://fitnessprogramer.com/exercise/standing-quadriceps-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/08/Standing-Quadriceps-Stretch.gif" alt="Standing quad stretch" loading="lazy"></a><p class="n">Standing quad stretch</p><p class="r">30 sec each leg</p><p class="m"><b>Works:</b> Stretches quads</p><p class="c">Knees together, squeeze the glute of the stretching leg.</p></div><div class="card" id="sh-ham"><a href="https://fitnessprogramer.com/exercise/standing-hamstring-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/05/Standing-Hamstring-Stretch.gif" alt="Standing hamstring stretch" loading="lazy"></a><p class="n">Standing hamstring stretch</p><p class="r">30 sec each leg</p><p class="m"><b>Works:</b> Stretches hamstrings</p><p class="c">Heel forward, hinge at the hips with a flat back.</p></div><div class="card" id="sh-hf"><a href="https://fitnessprogramer.com/exercise/kneeling-hip-flexor-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2021/08/Kneeling-Hip-Flexor-Stretch.gif" alt="Kneeling hip flexor stretch" loading="lazy"></a><p class="n">Kneeling hip flexor stretch</p><p class="r">30 sec each side</p><p class="m"><b>Works:</b> Stretches hip flexors</p><p class="c">Tuck your hips under, squeeze the back glute, shift forward slightly.</p></div><div class="card" id="sh-calf"><a href="https://fitnessprogramer.com/exercise/standing-wall-calf-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2022/02/Standing-Wall-Calf-Stretch.gif" alt="Wall calf stretch" loading="lazy"></a><p class="n">Wall calf stretch</p><p class="r">30 sec each leg</p><p class="m"><b>Works:</b> Stretches calves</p><p class="c">Back heel stays on the floor, back knee straight.</p></div><div class="card" id="sh-wfs"><a href="https://fitnessprogramer.com/exercise/wrist-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/03/Wrist-Stretch.gif" alt="Wrist flexor stretch" loading="lazy"></a><p class="n">Wrist flexor stretch</p><p class="r">30 sec each arm</p><p class="m"><b>Works:</b> Stretches forearm flexors</p><p class="c">Arm straight, palm up, gently pull the fingers back.</p></div><div class="card" id="sh-wes"><a href="https://fitnessprogramer.com/exercise/reverse-wrist-stretch/" target="_blank"><img src="https://fitnessprogramer.com/wp-content/uploads/2023/03/reverse-Wrist-Stretch.gif" alt="Wrist extensor stretch" loading="lazy"></a><p class="n">Wrist extensor stretch</p><p class="r">30 sec each arm</p><p class="m"><b>Works:</b> Stretches forearm extensors</p><p class="c">Arm straight, gently pull the back of the hand down.</p></div></div>
-<p class="src">Exercise animations by <a href="https://fitnessprogramer.com" target="_blank" rel="noopener">Fitness Programer</a>, loaded from their site (needs internet). Tap any large image for the full exercise page. Liftledger is free and open source under the MIT license.</p><div id="modal" hidden></div>
+<p class="src">Exercise animations by <a href="https://fitnessprogramer.com" target="_blank" rel="noopener">Fitness Programer</a>, loaded from their site (needs internet). Tap any large image for the full exercise page. Liftledger is free and open source under the MIT license.</p>
+</section>
+</main><div id="modal" hidden></div>
 <div class="timer" id="timer" role="timer" aria-live="off" hidden><span id="tLeft">0:00</span><span id="tLabel">Rest</span><span class="tbtns"><button data-t="minus" aria-label="15 seconds less">−15</button><button data-t="plus" aria-label="15 seconds more">+15</button><button data-t="skip">Skip</button></span><span class="tbar" id="tBar"></span></div>
-<script src="data.js?v=1797261564"></script><script src="app.js?v=1797261564"></script>
+<script src="data.js?v=1797262764"></script><script src="app.js?v=1797262764"></script>
 </body></html>
