@@ -14,8 +14,8 @@
  * nav: sticky day tabs as joined square cells · signature: the exercise plate (white GIF well, spec row in mono) with the rest clock · states: empty, loading, error, full · terrazzo: off-white by day, black after dark
  * axes: light/geometric-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the long reference sections stay prose; set on rules and one table style so they read as the spec sheet's back pages */
-@import url("./tokens.css?v=1797263425");
-@import url("./base.css?v=1797263425");
+@import url("./tokens.css?v=1797263769");
+@import url("./base.css?v=1797263769");
 
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
 body { padding: max(var(--space-md), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) calc(var(--space-2xl) + env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left)); max-width: 1240px; margin: 0 auto; }
@@ -29,7 +29,9 @@ body.noscroll { overflow-y: hidden; }
 .big { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-2xs); width: 100%; min-height: 88px; padding: var(--space-md) var(--space-lg); font-size: var(--text-xl); font-weight: 500; text-align: left; text-decoration: none; margin: var(--space-md) 0 var(--space-xs); background: var(--color-control); color: var(--color-control-ink); }
 a.big:hover { background: var(--color-ink-2); }
 a.big:active { transform: translateY(1px); }
-.big span { font-size: var(--text-sm); font-weight: 400; opacity: 0.8; }
+/* Safari can mis-resolve a visited link's colour, so the text sets its own */
+a.big .bt, a.big .bs { color: var(--color-control-ink); }
+.big .bs { font-size: var(--text-sm); font-weight: 400; opacity: 0.8; }
 .lastw { color: var(--color-muted); font-size: var(--text-sm); margin: 0 0 var(--space-lg); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin: 0 0 var(--space-lg); }
 .tile { display: flex; flex-direction: column; gap: var(--space-2xs); min-height: 112px; padding: var(--space-md); text-decoration: none; color: var(--color-ink); background: var(--color-plate); box-shadow: inset 0 0 0 var(--rule-bar) var(--color-edge); }
@@ -251,7 +253,7 @@ a:hover { text-decoration-color: var(--color-accent); }
 <section class="view" id="v-home">
 <h1>Liftledger</h1>
 <p class="meta">Your plan, your sets, your progress. Everything stays on this device.</p>
-<a class="big" id="startBtn" href="#/splits">Start workout</a>
+<a class="big" id="startBtn" href="#/splits"><span class="bt">Start workout</span></a>
 <p class="lastw" id="lastW"></p>
 <div class="tiles">
 <a class="tile" href="#/progress"><span class="cn">Progress</span><span class="cs">Are you getting stronger? Pick any period.</span></a>
@@ -313,5 +315,5 @@ a:hover { text-decoration-color: var(--color-accent); }
 </section>
 </main><div id="modal" hidden></div>
 <div class="timer" id="timer" role="timer" aria-live="off" hidden><span id="tLeft">0:00</span><span id="tLabel">Rest</span><span class="tbtns"><button data-t="minus" aria-label="15 seconds less">−15</button><button data-t="plus" aria-label="15 seconds more">+15</button><button data-t="skip">Skip</button></span><span class="tbar" id="tBar"></span></div>
-<script src="data.js?v=1797263425"></script><script src="app.js?v=1797263425"></script>
+<script src="data.js?v=1797263769"></script><script src="app.js?v=1797263769"></script>
 </body></html>

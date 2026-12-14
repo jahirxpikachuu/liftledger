@@ -142,7 +142,7 @@ function renderHome() {
   $("#lastW").textContent = lastLine;
   $("#tHist").textContent = sessions ? `${plural(sessions, "session")} logged` : "Every session by date";
   const sp = S.splits[S.active];
-  $("#startBtn").innerHTML = sp ? `Start workout<span>${esc(sp.name)}, or pick another split</span>` : `Start workout<span>Pick a split to begin</span>`;
+  $("#startBtn").innerHTML = `<span class="bt">Start workout</span><span class="bs">${sp ? esc(sp.name) + ", or pick another split" : "Pick a split to begin"}</span>`;
 }
 function splitBtn(sp, sub) {
   return `<button class="choice" data-split="${esc(sp.id)}"><span class="cn">${esc(sp.name)}${sp.id === S.active ? ` <em class="tag">Last used</em>` : ""}</span><span class="cs">${esc(sub)}</span></button>`;
