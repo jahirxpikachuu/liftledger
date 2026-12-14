@@ -19,15 +19,32 @@ const TWO = "<b>Warm-up sets:</b> about 50% × 10, then about 75% × 4. Rest 1 m
 const ONE = "<b>Warm-up set:</b> about 50% × 10. Rest 1 min. Doesn't count as a working set.";
 
 // ---------- state ----------
-function blank() { return { version: 1, plan: null, planTs: 0, logs: {}, settings: { unit: "kg" } }; }
+function blank() { return { version: 2, splits: {}, active: null, logs: {}, settings: { unit: "kg" } }; }
+// version 1 kept one plan; version 2 keeps several splits. Move an old plan into a split.
+function migrate(s) {
+  s.logs = s.logs || {}; s.splits = s.splits || {}; s.settings = Object.assign({ unit: "kg" }, s.settings);
+  if (s.plan && s.plan.days) {
+    const tid = s.settings.template, tpl = (window.TEMPLATES || []).find(t => t.id === tid && t.id !== "empty");
+    const id = tpl ? tpl.id : "mine";
+    if (!s.splits[id]) s.splits[id] = { id, name: tpl ? tpl.name : "My split", template: tpl ? tpl.id : null, days: s.plan.days, ts: s.planTs || 0 };
+    s.active = s.active || id;
+  }
+  delete s.plan; delete s.planTs; delete s.settings.template; s.version = 2;
+  return s;
+}
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(LS)); if (s && typeof s === "object") { s.logs = s.logs || {}; s.settings = Object.assign({ unit: "kg" }, s.settings); return s; } } catch (_) {}
+  try {
+    const s = JSON.parse(localStorage.getItem(LS));
+    if (s && typeof s === "object") { const old = s.version !== 2; migrate(s); if (old) localStorage.setItem(LS, JSON.stringify(s)); return s; }
+  } catch (_) {}
   return blank();
 }
 let S = load();
-let edit = false, sessionDate = currentSessionDate(), DB = null, dbPromise = null;
+let edit = false, editDays = false, sessionDate = currentSessionDate(), DB = null, dbPromise = null;
+let view = "home", cur = null, curDay = null;
+const split = () => S.splits[cur];
 function persist(planChanged) {
-  if (planChanged) S.planTs = Date.now();
+  if (planChanged && split()) split().ts = Date.now();
   try { localStorage.setItem(LS, JSON.stringify(S)); } catch (_) { status("Couldn't save on this device: storage full or blocked", true); }
 }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
@@ -50,7 +67,7 @@ const e1rm = l => Math.max(...l.sets.map(s => (+s.w || 0) * (1 + (+s.r || 0) / 3
 // ---------- rendering ----------
 function mini(k, reps) {
   const w = window.W[k]; if (!w) return "";
-  return `<a class="mini" href="#sh-${k}"><img src="${B}${w[2]}" alt="${esc(w[0])}" loading="lazy"><span class="mn">${esc(w[0])}</span><span class="mr">${esc(reps || w[1])}</span></a>`;
+  return `<button class="mini" data-w="${k}" data-r="${esc(reps || "")}"><img src="${B}${w[2]}" alt="${esc(w[0])}" loading="lazy"><span class="mn">${esc(w[0])}</span><span class="mr">${esc(reps || w[1])}</span></button>`;
 }
 const strip = (title, blk, cls) => blk ? `<div class="strip ${cls}"><p class="st">${title} <span>${esc(blk.sub)}</span></p><div class="minis">${blk.items.map(([k, r]) => mini(k, r)).join("")}</div></div>` : "";
 function card(d, x, i) {
@@ -68,9 +85,9 @@ ${edit ? `<div class="edit"><button data-act="replace">Replace</button><button d
 </div>`;
 }
 function dayHTML(d) {
-  let h = `<h2 id="${d.id}">${esc(d.title.replace(" — ", ": "))}</h2>`;
+  let h = `<h2>${esc(d.title.replace(" — ", ": "))}</h2>`;
   if (d.type === "rest") return h + `<div class="rest">${esc(d.note)}</div>`;
-  if (!d.ex.length && !edit) return h + `<p class="mut">No exercises yet. Tap <b>Edit plan</b>, then <b>+ Add exercise</b>.</p>`;
+  if (!d.ex.length && !edit) return h + `<p class="mut">No exercises yet. Tap <b>Edit exercises</b>, then <b>+ Add exercise</b>.</p>`;
   h += strip("Warm-up", d.warm, "warm");
   h += `<p class="label">Main workout</p><p class="hint">Do the warm-up sets shown on a card before its first working set. Tap <b>Log sets</b> when you finish an exercise.</p><div class="grid">`;
   let leg = false;
@@ -78,17 +95,101 @@ function dayHTML(d) {
   if (edit) h += `<button class="add" data-act="add" data-d="${d.id}">+ Add exercise to ${esc(d.title.split(/ — |: /)[0])}</button>`;
   return h + "</div>" + strip("Cool-down", d.cool, "cool");
 }
+// ---------- screens ----------
+const VIEWS = { home: "", splits: "Choose a split", days: "Choose a day", day: "Workout", progress: "Progress", history: "History", rules: "Training rules", guide: "Warm-ups and stretches" };
+const parentOf = () => view === "day" ? `#/days/${cur}` : view === "days" ? "#/splits" : "#/home";
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+function route() {
+  const [v, a, b] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  view = VIEWS[v] !== undefined ? v : "home";
+  if (view === "days" || view === "day") {
+    if (!S.splits[a]) return go("#/splits");
+    cur = a; curDay = b;
+    if (S.active !== a) { S.active = a; persist(); }
+    if (view === "day" && !split().days.some(d => d.id === b)) return go(`#/days/${a}`);
+  }
+  edit = false; editDays = false; close();
+  document.querySelectorAll(".view").forEach(s => (s.hidden = s.id !== "v-" + view));
+  $("#backBtn").hidden = view === "home";
+  $("#crumb").textContent = view === "days" ? split().name : view === "day" ? split().name : VIEWS[view];
+  render();
+  window.scrollTo(0, 0);
+  const h = document.querySelector(`#v-${view} h1, #v-${view} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+window.addEventListener("hashchange", route);
+$("#backBtn").onclick = () => go(parentOf());
 function render() {
   const y = window.scrollY;
-  const days = S.plan ? S.plan.days : [];
-  $("#navDays").innerHTML = days.map(d => `<a href="#${esc(d.id)}">${esc(d.title.split(/ — |: /)[0])}</a>`).join("");
-  $("#days").innerHTML = days.length ? days.map(dayHTML).join("") : `<p class="mut">No plan yet. <button class="pri" data-pick-template>Choose a starter plan</button></p>`;
-  const first = $("#days img"); if (first) { first.loading = "eager"; first.fetchPriority = "high"; }
-  $("#editBtn").textContent = edit ? "Done editing" : "Edit plan";
+  if (view === "home") renderHome();
+  else if (view === "splits") renderSplits();
+  else if (view === "days") renderDays();
+  else if (view === "day") renderDay();
+  else if (view === "progress") renderProgress();
+  else if (view === "history") renderHistory();
+  window.scrollTo(0, y);
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const trainDays = sp => sp.days.filter(d => d.type !== "rest");
+function renderHome() {
+  const ls = liveLogs().sort(byNewest), last = ls[0];
+  const sessions = new Set(ls.map(l => l.date)).size;
+  let lastLine = "No workouts logged yet. Tap Start workout when you get to the gym.";
+  if (last) {
+    const same = ls.filter(l => l.date === last.date);
+    const sp = S.splits[last.splitId], d = sp && sp.days.find(x => x.id === last.dayId);
+    lastLine = `Last workout: ${fmtDate(last.date)}${d ? `, ${d.title}` : ""}. ${plural(same.length, "exercise")} logged.`;
+  }
+  $("#lastW").textContent = lastLine;
+  $("#tHist").textContent = sessions ? `${plural(sessions, "session")} logged` : "Every session by date";
+  const sp = S.splits[S.active];
+  $("#startBtn").innerHTML = sp ? `Start workout<span>${esc(sp.name)}, or pick another split</span>` : `Start workout<span>Pick a split to begin</span>`;
+}
+function splitBtn(sp, sub) {
+  return `<button class="choice" data-split="${esc(sp.id)}"><span class="cn">${esc(sp.name)}${sp.id === S.active ? ` <em class="tag">Last used</em>` : ""}</span><span class="cs">${esc(sub)}</span></button>`;
+}
+function renderSplits() {
+  const mine = Object.values(S.splits).sort((a, b) => (b.id === S.active) - (a.id === S.active) || (b.ts || 0) - (a.ts || 0));
+  const own = mine.filter(sp => !sp.template), tpls = window.TEMPLATES.filter(t => t.id !== "empty");
+  const adopted = mine.filter(sp => sp.template);
+  let h = "";
+  if (adopted.length || own.length) h += `<h3>Continue</h3><div class="choices">${[...adopted, ...own].map(sp => splitBtn(sp, `${plural(trainDays(sp).length, "training day")}${sp.template ? "" : ", your own"}`)).join("")}</div>`;
+  const fresh = tpls.filter(t => !S.splits[t.id]);
+  if (fresh.length) h += `<h3>Prebuilt splits</h3><div class="choices">${fresh.map(t => `<button class="choice" data-tpl="${t.id}"><span class="cn">${esc(t.name)}</span><span class="cs">${esc(t.blurb)}</span></button>`).join("")}</div>`;
+  h += `<h3>Your own split</h3><div class="choices"><button class="choice new" data-newsplit><span class="cn">+ Build your own split</span><span class="cs">Start from nothing. Add your days, then your exercises from the 1,212-exercise library.</span></button></div>`;
+  $("#splitList").innerHTML = h;
+}
+function nextDayId(sp) {
+  const ids = sp.days.map(d => d.id);
+  const last = liveLogs().filter(l => ids.includes(l.dayId) && (!l.splitId || l.splitId === sp.id)).sort(byNewest)[0];
+  if (!last) return (trainDays(sp)[0] || {}).id;
+  const i = ids.indexOf(last.dayId);
+  for (let k = 1; k <= ids.length; k++) { const d = sp.days[(i + k) % ids.length]; if (d.type !== "rest") return d.id; }
+}
+function renderDays() {
+  const sp = split();
+  $("#daysTitle").textContent = sp.name;
+  const next = nextDayId(sp);
+  $("#dayList").innerHTML = sp.days.length ? sp.days.map((d, i) => {
+    const [lead, ...rest] = d.title.split(/: /); const sub = rest.join(": ");
+    const done = liveLogs().filter(l => l.dayId === d.id && (!l.splitId || l.splitId === sp.id)).sort(byNewest)[0];
+    const info = d.type === "rest" ? d.note || "Rest day" : `${plural(d.ex.length, "exercise")}${done ? `, last done ${fmtDate(done.date)}` : ""}`;
+    const tools = editDays ? `<span class="dtools"><button data-dact="rename" data-i="${i}">Rename</button><button data-dact="up" data-i="${i}" aria-label="Move up">↑</button><button data-dact="down" data-i="${i}" aria-label="Move down">↓</button><button class="danger" data-dact="remove" data-i="${i}">Remove</button></span>` : "";
+    const body = `<span class="cn">${esc(lead)}${sub ? `<span class="csub">${esc(sub)}</span>` : ""}${d.id === next && !editDays ? ` <em class="tag">Up next</em>` : ""}</span><span class="cs">${esc(info)}</span>`;
+    return `<div class="dayrow${d.type === "rest" ? " isrest" : ""}">${d.type === "rest" || editDays ? `<div class="choice static">${body}</div>` : `<button class="choice" data-day="${esc(d.id)}">${body}</button>`}${tools}</div>`;
+  }).join("") : `<p class="mut">No days yet. Tap <b>Edit days</b>, then <b>+ Add training day</b>.</p>`;
+  $("#daysTools").innerHTML = editDays
+    ? `<button data-dact="add">+ Add training day</button><button data-dact="addrest">+ Add rest day</button><button data-dact="renamesplit">Rename split</button>${sp.template ? `<button data-dact="reset">Reset to original</button>` : ""}<button class="danger" data-dact="delsplit">Delete split</button><button class="pri" data-dact="done">Done editing</button>`
+    : `<button data-dact="edit">Edit days</button>`;
+}
+function renderDay() {
+  const d = split().days.find(x => x.id === curDay);
+  $("#days").innerHTML = dayHTML(d);
+  const first = $("#days .card img"); if (first) { first.loading = "eager"; first.fetchPriority = "high"; }
+  $("#editBtn").hidden = d.type === "rest";
+  $("#finishBtn").hidden = d.type === "rest" || edit;
+  $("#editBtn").textContent = edit ? "Done editing" : "Edit exercises";
   $("#editBtn").classList.toggle("on", edit);
   $("#editBar").hidden = !edit;
-  renderHistory();
-  window.scrollTo(0, y);
 }
 
 // ---------- history section ----------
@@ -104,7 +205,6 @@ function renderHistory() {
     `<button class="hrow" data-hname="${esc(l.name)}"><span class="hn">${esc(l.name)}</span><span class="hs">${esc(setsText(l.sets))}</span>${l.note ? `<span class="hs">${esc(l.note)}</span>` : ""}</button>`).join("")}</div>`).join("")
     : `<p class="mut">${q ? "No logs match that search." : "Nothing logged yet. Tap Log sets on any exercise during your workout."}</p>`;
   $("#hmore").hidden = dates.length <= histLimit;
-  renderProgress();
 }
 
 // ---------- progress over a chosen period ----------
@@ -156,7 +256,7 @@ function close() { const m = $("#modal"); m.hidden = true; m.innerHTML = ""; m.o
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("#modal").hidden) close(); });
 
 // ---------- log a session ----------
-const dayOf = id => S.plan.days.find(d => d.id === id);
+const dayOf = id => split().days.find(d => d.id === id);
 function openLog(d, i) {
   const x = dayOf(d).ex[i], ls = logsFor(x.name);
   let existing = ls.find(l => l.date === sessionDate);
@@ -200,7 +300,7 @@ function openLog(d, i) {
     const same = logsFor(x.name).find(l => l.date === date);
     const id = existing && existing.date === date ? existing.id : same ? same.id : uid();
     if (existing && existing.id !== id) S.logs[existing.id] = { id: existing.id, deleted: true, ts: Date.now() };
-    S.logs[id] = { id, date, name: x.name, slug: x.slug, dayId: d, sets: clean, note: $("#lgNote").value.trim(), ts: Date.now() };
+    S.logs[id] = { id, date, name: x.name, slug: x.slug, dayId: d, splitId: cur, sets: clean, note: $("#lgNote").value.trim(), ts: Date.now() };
     existing = S.logs[id];
     persist(); renderCardLast();
     $("#lgErr").textContent = "";
@@ -362,19 +462,61 @@ document.addEventListener("click", ev => {
   else if (act === "add") openPicker(`Add to ${day.title.split(/ — |: /)[0]}`, nx => { day.ex.push(nx); persist(true); close(); render(); setTimeout(() => { const cs = document.querySelectorAll(`.card[data-d="${d}"]`); cs[cs.length - 1]?.scrollIntoView({ block: "center" }); }, 50); });
 });
 $("#editBtn").onclick = () => { edit = !edit; render(); };
-$("#resetPlan").onclick = () => openTemplates(true);
-document.addEventListener("click", ev => { if (ev.target.closest("[data-pick-template]")) openTemplates(!!S.plan); });
 
-// ---------- starter templates ----------
-function openTemplates(replacing) {
-  const T = window.TEMPLATES;
-  modal(`<h3>${replacing ? "Switch to a different plan" : "Welcome to Liftledger"}</h3><p class="mut">${replacing ? "This replaces your current plan. Your logged history stays." : "Pick a plan to start with. You can change any exercise later with Edit plan."}</p>
-<div class="tpl">${T.map(t => `<button class="tp" data-m="tpl" data-id="${t.id}"><span class="pn">${esc(t.name)}</span><span class="pm">${esc(t.blurb)}</span></button>`).join("")}</div>`, (act, btn) => {
-    if (act !== "tpl") return;
-    const t = T.find(x => x.id === btn.dataset.id); if (!t) return;
-    S.plan = { days: clone(t.days) }; S.settings.template = t.id; persist(true); close(); edit = t.id === "empty"; render(); window.scrollTo(0, 0);
-  });
+// ---------- splits and days ----------
+function newSplitFromTemplate(t) {
+  S.splits[t.id] = { id: t.id, name: t.name, template: t.id, days: clone(t.days), ts: Date.now() };
+  persist(); return t.id;
 }
+function askText(title, label, value, ok, fn) {
+  modal(`<h3>${esc(title)}</h3><label class="fl">${esc(label)}<input id="askIn" value="${esc(value)}" maxlength="60"></label><p class="err" id="askErr" role="alert"></p><div class="btns"><button class="pri" data-m="ok">${esc(ok)}</button><button data-m="close">Cancel</button></div>`, act => {
+    if (act !== "ok") return; const v = $("#askIn").value.trim();
+    if (!v) return void ($("#askErr").textContent = "Type a name first.");
+    fn(v); close(); render();
+  });
+  const i = $("#askIn"); i.focus(); i.select(); i.onkeydown = e => { if (e.key === "Enter") $("#modal [data-m=ok]").click(); };
+}
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  const sb = t.closest("[data-split]"); if (sb) return go(`#/days/${sb.dataset.split}`);
+  const tb = t.closest("[data-tpl]"); if (tb) { const tp = window.TEMPLATES.find(x => x.id === tb.dataset.tpl); return go(`#/days/${newSplitFromTemplate(tp)}`); }
+  if (t.closest("[data-newsplit]")) return askText("Build your own split", "Name your split", "My split", "Create split", v => {
+    const id = "c" + uid();
+    S.splits[id] = { id, name: v, template: null, days: [{ id: "d" + uid(), title: "Day 1", type: "upper", ex: [] }], ts: Date.now() };
+    persist(); setTimeout(() => { go(`#/days/${id}`); setTimeout(() => { editDays = true; render(); }, 0); }, 0);
+  });
+  const db = t.closest("[data-day]"); if (db) return go(`#/day/${cur}/${db.dataset.day}`);
+  const w = t.closest("[data-w]"); if (w) return openWarm(w.dataset.w, w.dataset.r);
+  const da = t.closest("[data-dact]"); if (da) return dayAction(da.dataset.dact, +da.dataset.i);
+});
+function dayAction(act, i) {
+  const sp = split(), days = sp.days;
+  if (act === "edit") { editDays = true; return render(); }
+  if (act === "done") { editDays = false; return render(); }
+  if (act === "add" || act === "addrest") {
+    const n = days.length + 1, rest = act === "addrest";
+    days.push(rest ? { id: "d" + uid(), title: `Day ${n}: Rest`, type: "rest", note: "Rest day." } : { id: "d" + uid(), title: `Day ${n}`, type: "upper", ex: [] });
+    persist(true); return render();
+  }
+  if (act === "rename") return askText("Rename day", "Day name", days[i].title, "Save", v => { days[i].title = v; persist(true); });
+  if (act === "up" || act === "down") { const j = i + (act === "up" ? -1 : 1); if (j < 0 || j >= days.length) return; [days[i], days[j]] = [days[j], days[i]]; persist(true); return render(); }
+  if (act === "remove") return confirmBox(`Remove ${days[i].title}? Its logged history stays.`, "Remove day", () => { days.splice(i, 1); persist(true); });
+  if (act === "renamesplit") return askText("Rename split", "Split name", sp.name, "Save", v => { sp.name = v; persist(true); $("#crumb").textContent = v; });
+  if (act === "reset") return confirmBox(`Reset ${sp.name} to the original exercises? Your logged history stays.`, "Reset", () => { const t = window.TEMPLATES.find(x => x.id === sp.template); sp.days = clone(t.days); persist(true); });
+  if (act === "delsplit") return confirmBox(`Delete ${sp.name}? Your logged history stays.`, "Delete split", () => { delete S.splits[sp.id]; if (S.active === sp.id) S.active = null; persist(); setTimeout(() => go("#/splits"), 0); });
+}
+function openWarm(k, reps) {
+  const w = window.W[k]; if (!w) return;
+  modal(`<h3>${esc(w[0])}</h3><a class="wbig" href="${P}${esc(w[3])}/" target="_blank" rel="noopener"><img src="${B}${esc(w[2])}" alt="${esc(w[0])}"></a>
+<div class="stats"><span><b>${esc(reps || w[1])}</b> reps or time</span></div><p class="m"><b>Works:</b> ${esc(w[4])}</p><p class="note">${esc(w[5])}</p><div class="btns"><button class="pri" data-m="close">Got it</button></div>`);
+}
+$("#finishBtn").onclick = () => {
+  const d = split().days.find(x => x.id === curDay);
+  const n = liveLogs().filter(l => l.date === sessionDate && l.dayId === d.id).length;
+  modal(`<h3>${n ? "Workout done. Nice work." : "Finish without logging?"}</h3><p class="mut">${n ? `${plural(n, "exercise")} logged for ${esc(d.title)} today. It's saved in History.` : "You haven't logged any sets for this day yet. Tap Log sets on an exercise to save it."}</p><div class="btns"><button class="pri" data-m="home">${n ? "Back to home" : "Leave anyway"}</button>${n ? `<button data-m="prog">See progress</button>` : `<button data-m="close">Keep going</button>`}</div>`, act => {
+    if (act === "home") go("#/home"); else if (act === "prog") go("#/progress");
+  });
+};
 
 // ---------- settings ----------
 function openSettings() {
@@ -382,12 +524,12 @@ function openSettings() {
   modal(`<h3>Settings</h3>
 <p class="label">Weight unit</p><div class="chips" role="group" aria-label="Weight unit"><button class="chip${u === "kg" ? " on" : ""}" data-m="unit" data-u="kg" aria-pressed="${u === "kg"}">Kilograms (kg)</button><button class="chip${u === "lb" ? " on" : ""}" data-m="unit" data-u="lb" aria-pressed="${u === "lb"}">Pounds (lb)</button></div>
 <p class="mut small">Switching converts everything on screen. Your logs are kept exactly.</p>
-<p class="label">Plan</p><div class="btns"><button data-m="tpls">Switch to a different plan</button></div>
+<p class="label">Split</p><div class="btns"><button data-m="tpls">Change split</button></div>
 <p class="label">Your data</p><p class="mut small">Everything is saved on this ${DESKTOP ? "computer" : "device, in this browser"}. Nothing is sent anywhere. Use Download backup in History to move it to another device.</p>
 ${DESKTOP ? `<p class="label">Updates</p><p class="mut small" id="upInfo">Version ${esc(window.APP_VERSION || "")}</p><div class="btns"><button data-m="upd">Check for updates</button></div>` : `<p class="label">Desktop app</p><p class="mut small">Liftledger also installs as an app on Mac and Windows. <a href="${RELEASES}" target="_blank" rel="noopener">Download it</a>.</p>`}
 <p class="mut small">Exercise animations by <a href="https://fitnessprogramer.com" target="_blank" rel="noopener">Fitness Programer</a>.</p>`, (act, btn) => {
     if (act === "unit") { S.settings.unit = btn.dataset.u; persist(); render(); openSettings(); }
-    else if (act === "tpls") openTemplates(!!S.plan);
+    else if (act === "tpls") go("#/splits");
     else if (act === "upd") checkUpdate(true);
   });
 }
@@ -422,7 +564,7 @@ $("#hq").oninput = () => { histLimit = 15; renderHistory(); };
 $("#hmore").onclick = () => { histLimit += 15; renderHistory(); };
 $("#hlist").onclick = ev => { const r = ev.target.closest("[data-hname]"); if (r) openHist(r.dataset.hname); };
 $("#backupBtn").onclick = async () => {
-  const text = JSON.stringify({ app: "liftledger", version: 1, plan: S.plan, planTs: S.planTs, logs: S.logs, settings: S.settings }, null, 1);
+  const text = JSON.stringify({ app: "liftledger", version: 2, splits: S.splits, active: S.active, logs: S.logs, settings: S.settings }, null, 1);
   const name = `liftledger-backup-${today()}.json`;
   if (DESKTOP) {
     try {
@@ -437,7 +579,7 @@ $("#backupBtn").onclick = async () => {
 };
 $("#restoreIn").onchange = async ev => {
   const file = ev.target.files[0]; if (!file) return;
-  try { const j = JSON.parse(await file.text()); if (!j.logs) throw 0; mergeIn(j); if (!S.plan && j.plan) { S.plan = j.plan; S.planTs = j.planTs || Date.now(); if (!$("#modal").hidden && $("#modal [data-m=tpl]")) close(); } if (j.settings && j.settings.unit && !S.planTs) S.settings.unit = j.settings.unit; persist(); render(); status("Backup restored and merged"); }
+  try { const j = JSON.parse(await file.text()); if (!j.logs) throw 0; const fresh = !Object.keys(S.splits).length; mergeIn(migrate(j)); if (fresh) { S.active = S.active || j.active; if (j.settings && j.settings.unit) S.settings.unit = j.settings.unit; } persist(); render(); status("Backup restored and merged"); }
   catch (_) { status("That file isn't a Liftledger backup", true); }
   ev.target.value = "";
 };
@@ -447,7 +589,7 @@ function status(t, warn) { const el = $("#syncStatus"); el.textContent = t; el.c
 function mergeIn(r) {
   let changed = false;
   for (const [id, l] of Object.entries(r.logs || {})) { const mine = S.logs[id]; if (!mine || (l.ts || 0) > (mine.ts || 0)) { S.logs[id] = l; changed = true; } }
-  if (r.plan && (r.planTs || 0) > (S.planTs || 0)) { S.plan = r.plan; S.planTs = r.planTs; changed = true; }
+  for (const [id, sp] of Object.entries(r.splits || {})) { const mine = S.splits[id]; if (!mine || (sp.ts || 0) > (mine.ts || 0)) { S.splits[id] = sp; changed = true; } }
   return changed;
 }
 // show the exercise name when an animation can't load (offline or blocked)
@@ -456,8 +598,7 @@ document.addEventListener("error", ev => {
   img.dataset.fb = "1"; const ph = document.createElement("span"); ph.className = "noimg"; ph.textContent = img.alt || "Animation unavailable"; img.replaceWith(ph);
 }, true);
 
-render();
-if (!S.plan) openTemplates(false);
+route();
 if (!DESKTOP) $("#syncStatus").innerHTML = `Saved in this browser. <a href="${RELEASES}" target="_blank" rel="noopener">Get the desktop app</a>`;
 else { window.__TAURI__.app && window.__TAURI__.app.getVersion().then(v => (window.APP_VERSION = v)).catch(() => {}); setTimeout(() => checkUpdate(false), 3000); }
 ensureDB().catch(() => {});
