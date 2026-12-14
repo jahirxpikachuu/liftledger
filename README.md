@@ -10,6 +10,12 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-1d1b18) ![No account needed](https://img.shields.io/badge/account-not%20needed-c8552d) ![Exercises](https://img.shields.io/badge/exercise%20library-1%2C212-1d1b18)
 
+<br>
+
+<img src="docs/screenshots/0-welcome.jpg" width="200" alt="Choosing a starter plan"> <img src="docs/screenshots/1-exercise.jpg" width="200" alt="An exercise card with sets, reps, rest and last session"> <img src="docs/screenshots/2-log-timer.jpg" width="200" alt="Logging sets with the rest timer running"> <img src="docs/screenshots/3-progress.jpg" width="200" alt="Progress over the last month">
+
+<sub>Screenshots use sample data.</sub>
+
 </div>
 
 ## What it does
