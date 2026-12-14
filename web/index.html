@@ -14,8 +14,8 @@
  * nav: sticky day tabs as joined square cells · signature: the exercise plate (white GIF well, spec row in mono) with the rest clock · states: empty, loading, error, full · terrazzo: off-white by day, black after dark
  * axes: light/geometric-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the long reference sections stay prose; set on rules and one table style so they read as the spec sheet's back pages */
-@import url("./tokens.css?v=1797263769");
-@import url("./base.css?v=1797263769");
+@import url("./tokens.css?v=1797278006");
+@import url("./base.css?v=1797278006");
 
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
 body { padding: max(var(--space-md), env(safe-area-inset-top)) max(var(--space-md), env(safe-area-inset-right)) calc(var(--space-2xl) + env(safe-area-inset-bottom)) max(var(--space-md), env(safe-area-inset-left)); max-width: 1240px; margin: 0 auto; }
@@ -239,7 +239,7 @@ a:hover { text-decoration-color: var(--color-accent); }
   h2 { font-size: var(--text-2xl); margin-top: var(--space-xl); }
   .grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .minis { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(-1 * var(--space-md)); padding-right: var(--space-md); scrollbar-width: none; }
-  .mini { width: 72vw; scroll-snap-align: start; }
+  .mini { width: 44vw; scroll-snap-align: start; }
   .mn { font-size: var(--text-md); }
   .rr { flex-direction: column; align-items: stretch; }
   .card .rr img { width: 100%; height: auto; aspect-ratio: 1 / 1; }
@@ -315,5 +315,5 @@ a:hover { text-decoration-color: var(--color-accent); }
 </section>
 </main><div id="modal" hidden></div>
 <div class="timer" id="timer" role="timer" aria-live="off" hidden><span id="tLeft">0:00</span><span id="tLabel">Rest</span><span class="tbtns"><button data-t="minus" aria-label="15 seconds less">−15</button><button data-t="plus" aria-label="15 seconds more">+15</button><button data-t="skip">Skip</button></span><span class="tbar" id="tBar"></span></div>
-<script src="data.js?v=1797263769"></script><script src="app.js?v=1797263769"></script>
+<script src="data.js?v=1797278006"></script><script src="app.js?v=1797278006"></script>
 </body></html>
