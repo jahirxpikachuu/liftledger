@@ -78,7 +78,7 @@ window.TEMPLATES = [
       e("Reverse Pec Deck", "dumbbell-reverse-fly", "2021/02/Dumbbell-Reverse-Fly.gif", "Incline Rear Delt Cable Fly", 2, "10–15", "0–1", "1.5m", "Rear delts, rhomboids, middle traps")
     ]},
     { id: "d2", title: "Day 2: Arms & Legs A", type: "lower", warm: ARMW, cool: LOC,
-      legWarm: { sub: "~3 min, right before your first leg exercise", items: [["lsf"], ["lsl"], ["bws"], ["ank"]] }, ex: [
+      legWarm: { sub: "~3 min, right after the warm-up above, before your first set", items: [["lsf"], ["lsl"], ["bws"], ["ank"]] }, ex: [
       e("Machine Preacher Curl", "lever-preacher-curl", "2021/04/Lever-Preacher-Curl.gif", "Dumbbell / EZ-Bar Preacher Curl", 3, "6–10", "0–1", "2m", "Biceps, brachialis", "", 1),
       e("Cable Lying Triceps Extension", "cable-lying-triceps-extension", "2022/02/Cable-Lying-Triceps-Extension.gif", "Dumbbell Skull Crusher / Machine Triceps Extension", 3, "8–12", "0–1", "2m", "Triceps (long head)", "Lie on the bench and lower the handle behind your head.", 1),
       e("Dumbbell Hammer Curl", "hammer-curl", "2021/02/Hammer-Curl.gif", "Rope Cable Hammer Curl", 2, "8–12", "0–1", "1.5m", "Brachialis, brachioradialis, biceps"),
@@ -98,7 +98,7 @@ window.TEMPLATES = [
       e("Cable Lateral Raise", "cable-lateral-raise", "2021/07/one-arm-Cable-Lateral-Raise.gif", "Machine Lateral Raise", 3, "10–15", "0–1", "1–1.5m", "Side delts, supraspinatus", "Raise to shoulder height, arm slightly in front of your body.", 1)
     ]},
     { id: "d5", title: "Day 5: Arms & Legs B", type: "lower", warm: ARMW, cool: LOC,
-      legWarm: { sub: "~3 min, right before your first leg exercise", items: [["lsf"], ["lsl"], ["gb"], ["hinge"]] }, ex: [
+      legWarm: { sub: "~3 min, right after the warm-up above, before your first set", items: [["lsf"], ["lsl"], ["gb"], ["hinge"]] }, ex: [
       e("Behind-the-Back Cable Curl", "one-arm-cable-curl", "2021/02/One-Arm-Cable-Curl.gif", "Incline Dumbbell Curl", 3, "8–12", "0–1", "2m", "Biceps (long head)", "Animation shows a front-facing cable curl. Face away from the cable for the behind-the-back version.", 1),
       e("Single-Arm Cable Triceps Pushdown", "one-arm-triceps-pushdown", "2022/11/One-arm-triceps-pushdown.gif", "Rope Pushdown / EZ-Bar Skullcrusher", 3, "8–12", "0–1", "2m", "Triceps", "", 1),
       e("EZ-Bar Curl", "z-bar-curl", "2021/02/Z-Bar-Curl.gif", "Standing DB Curl / Machine Preacher", 2, "8–12", "0–1", "1.5m", "Biceps, brachialis"),

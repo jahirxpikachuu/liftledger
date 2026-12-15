@@ -16,6 +16,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const clone = o => JSON.parse(JSON.stringify(o));
 const fmtDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
 const TWO = "<b>Warm-up sets:</b> about 50% × 10, then about 75% × 4. Rest 1 min. These don't count as working sets.";
+const LEG_SUB = "~3 min, right after the warm-up above, before your first set";
 const ONE = "<b>Warm-up set:</b> about 50% × 10. Rest 1 min. Doesn't count as a working set.";
 
 // ---------- state ----------
@@ -88,14 +89,12 @@ function dayHTML(d) {
   let h = `<h2>${esc(d.title.replace(" — ", ": "))}</h2>`;
   if (d.type === "rest") return h + `<div class="rest">${esc(d.note)}</div>`;
   if (!d.ex.length && !edit) return h + `<p class="mut">No exercises yet. Tap <b>Edit exercises</b>, then <b>+ Add exercise</b>.</p>`;
+  // warm-ups only at the start and the cool-down only at the end: nothing is ever placed between exercise cards
   h += strip("Warm-up", d.warm, "warm");
+  if (d.legWarm) h += strip("Leg warm-up", { sub: LEG_SUB, items: d.legWarm.items }, "warm");
   h += `<p class="label">Main workout</p><p class="hint">Do the warm-up sets shown on a card before its first working set. Tap <b>Log sets</b> when you finish an exercise.</p><div class="grid">`;
-  // the leg warm-up gets its own section between the upper-body and leg exercises, never mixed into the exercise grid
   const add = edit ? `<button class="add" data-act="add" data-d="${d.id}">+ Add exercise to ${esc(d.title.split(/ — |: /)[0])}</button>` : "";
-  const cards = d.ex.map((x, i) => card(d, x, i));
-  const split = d.legWarm ? d.ex.findIndex(x => x.region === "legs") : -1;
-  if (split < 0) h += cards.join("") + add + "</div>";
-  else h += cards.slice(0, split).join("") + "</div>" + strip("Leg warm-up", d.legWarm, "warm") + `<p class="label">After the leg warm-up</p><div class="grid">` + cards.slice(split).join("") + add + "</div>";
+  h += d.ex.map((x, i) => card(d, x, i)).join("") + add + "</div>";
   return h + strip("Cool-down", d.cool, "cool");
 }
 // ---------- screens ----------
@@ -460,7 +459,7 @@ function openDetails(d, i) {
   const f = (id, label, v, extra = "") => `<label class="fl">${label}<input id="${id}" value="${esc(v)}" ${extra}></label>`;
   modal(`<h3>Edit details</h3>${f("fName", "Name", x.name)}<div class="two">${f("fSets", "Sets", x.sets, 'inputmode="numeric"')}${f("fReps", "Reps", x.reps)}${f("fRir", "RIR", x.rir)}${f("fRest", "Rest", x.rest)}</div>
 <label class="fl">Warm-up sets<select id="fWs">${[0, 1, 2].map(n => `<option value="${n}"${+x.warmSets === n ? " selected" : ""}>${n}</option>`).join("")}</select></label>
-<label class="fl">Body region<select id="fReg"><option value="upper"${x.region !== "legs" ? " selected" : ""}>Upper body</option><option value="legs"${x.region === "legs" ? " selected" : ""}>Legs (leg warm-up goes before the first one)</option></select></label>
+<label class="fl">Body region<select id="fReg"><option value="upper"${x.region !== "legs" ? " selected" : ""}>Upper body</option><option value="legs"${x.region === "legs" ? " selected" : ""}>Legs</option></select></label>
 ${f("fSwap", "Swap", x.swap)}${f("fMus", "Muscles", x.muscles)}<label class="fl">Note<textarea id="fNote" rows="3">${esc(x.note)}</textarea></label>
 <p class="mut small">Renaming starts a new history: logs are grouped by exercise name.</p><p class="err" id="fErr" role="alert"></p>
 <div class="btns"><button class="pri" data-m="save">Save</button><button data-m="close">Cancel</button></div>`, act => {
