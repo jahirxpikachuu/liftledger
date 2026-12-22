@@ -25,7 +25,7 @@
 | **Starter plans** | 4-day V-taper split, Push / Pull / Legs, Upper / Lower, or start empty. Every exercise can be swapped, reordered or removed. |
 | **Set logging** | Your last session's weights fill in for you. Tap Done after each set to save it. |
 | **Rest timer** | Starts by itself after each set, sized to the exercise. Beeps when rest is over. |
-| **Progress** | Pick last week, month, 3 months, 6 months, year or all time. Each exercise shows whether it is progressing, holding or dropping. |
+| **Progress** | Pick last week, month, 3 months, 6 months, year or all time. Each exercise shows whether it is progressing, holding or dropping. Extra reps at the same weight count, in any set. |
 | **History and charts** | Every session by date, with a chart of your heaviest set and estimated max per exercise. |
 | **Exercise library** | 1,212 exercises with animations, searchable by name, muscle or equipment. |
 | **kg or lb** | Switch any time in Settings. Your history converts on screen. |
