@@ -239,7 +239,7 @@ function progressFor(ls, start, prevStart, end) {
   // best set unchanged: extra reps in the other sets at the same weight still count as progress
   const w = +top(latest).w || 0;
   const more = Math.abs(pct) < 1 && w === (+top(base).w || 0) ? Math.max(0, repsAt(latest, w) - repsAt(base, w)) : 0;
-  return { base, latest, weighted, diff: b - a, pct, more, sessions: inside.length };
+  return { base, latest, weighted, diff: b - a, pct, more, morePct: more ? more / repsAt(base, w) * 100 : 0, sessions: inside.length };
 }
 const repsAt = (l, w) => l.sets.reduce((t, s) => t + ((+s.w || 0) === w ? +s.r || 0 : 0), 0);
 function verdict(pct, more) { if (more) return ["up", "Progressing"]; return pct >= 1 ? ["up", "Progressing"] : pct <= -1 ? ["down", "Dropping"] : ["flat", "Holding"]; }
@@ -258,13 +258,13 @@ function renderProgress() {
   else if (p[2]) { start = isoDaysAgo(p[2]); prevStart = isoDaysAgo(p[2] * 2); }
   const spanText = custom ? `${fmtDate(rg.from)} to ${fmtDate(rg.to)}` : p[0] === "all" ? "all time" : p[1].toLowerCase();
   const names = [...new Set(liveLogs().map(l => l.name))];
-  const rows = names.map(n => ({ n, r: progressFor(logsFor(n), start, prevStart, end) })).filter(x => x.r).sort((x, y) => y.r.pct - x.r.pct || y.r.more - x.r.more);
+  const rows = names.map(n => ({ n, r: progressFor(logsFor(n), start, prevStart, end) })).filter(x => x.r).sort((x, y) => y.r.pct - x.r.pct || y.r.morePct - x.r.morePct);
   if (!liveLogs().length) { $("#pgSum").textContent = "Nothing logged yet. Progress shows up once you have logged an exercise on two different days."; $("#pgList").innerHTML = ""; return; }
   if (!rows.length) { $("#pgSum").textContent = `No exercise has two sessions to compare in this period yet. ${custom ? "Try a wider date range." : "Try a longer period."}`; $("#pgList").innerHTML = ""; return; }
   const up = rows.filter(x => verdict(x.r.pct, x.r.more)[0] === "up").length, down = rows.filter(x => verdict(x.r.pct, x.r.more)[0] === "down").length, flat = rows.length - up - down;
   const avg = rows.reduce((t, x) => t + x.r.pct, 0) / rows.length;
   $("#pgSum").innerHTML = `<span class="pgbig ${verdict(avg)[0]}">${avg >= 0 ? "+" : ""}${r1(avg)}%</span><span>average change in estimated strength ${custom ? "from " : "over "}${spanText}, across ${rows.length} ${rows.length === 1 ? "exercise" : "exercises"}: ${up} progressing, ${flat} holding, ${down} dropping.</span>`;
-  $("#pgList").innerHTML = rows.map(({ n, r }) => { const [cls, word] = verdict(r.pct, r.more), show = r.more ? l => setsText(l.sets) : topText; return `<button class="prow" data-hname="${esc(n)}"><span class="pn2">${esc(n)}</span><span class="pd ${cls}">${r.more ? `<b>+${plural(r.more, "rep")}</b>` : `<b>${r.diff >= 0 ? "+" : ""}${r.weighted ? toDisp(r.diff) + " " + unit() : r1(r.diff) + " reps"}</b> ${r.pct >= 0 ? "+" : ""}${r1(r.pct)}%`}, ${word}</span><span class="hs">${fmtDate(r.base.date)}: ${esc(show(r.base))}. ${fmtDate(r.latest.date)}: ${esc(show(r.latest))}.</span></button>`; }).join("");
+  $("#pgList").innerHTML = rows.map(({ n, r }) => { const [cls, word] = verdict(r.pct, r.more), show = r.more ? l => setsText(l.sets) : topText; return `<button class="prow" data-hname="${esc(n)}"><span class="pn2">${esc(n)}</span><span class="pd ${cls}">${r.more ? `<b>+${plural(r.more, "rep")}</b> +${r1(r.morePct)}%` : `<b>${r.diff >= 0 ? "+" : ""}${r.weighted ? toDisp(r.diff) + " " + unit() : r1(r.diff) + " reps"}</b> ${r.pct >= 0 ? "+" : ""}${r1(r.pct)}%`}, ${word}</span><span class="hs">${fmtDate(r.base.date)}: ${esc(show(r.base))}. ${fmtDate(r.latest.date)}: ${esc(show(r.latest))}.</span></button>`; }).join("");
 }
 $("#pgPeriod").onclick = ev => { const b = ev.target.closest("[data-period]"); if (!b) return; period = b.dataset.period; localStorage.setItem("liftledger.period", period); renderProgress(); };
 $("#pgRange").onchange = () => {
