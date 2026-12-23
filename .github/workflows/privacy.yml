@@ -13,3 +13,5 @@ jobs:
         with:
           node-version: lts/*
       - run: node scripts/privacy-check.mjs
+        env:
+          PRIVACY_LIST: ${{ secrets.PRIVACY_LIST }}

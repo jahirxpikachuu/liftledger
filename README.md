@@ -74,7 +74,7 @@ npm run build    # makes the installer for your system
 
 The app itself is plain HTML, CSS and JavaScript in `web/`, with no build step. Open it with any static file server to work on it in a browser.
 
-`npm run privacy` checks that no personal details have slipped into the files or the history. It runs on every push.
+`npm run privacy` checks that no personal details have slipped into the files or the history. The list of details is kept outside the repo; without it, the check is skipped.
 
 ## Credits
 
